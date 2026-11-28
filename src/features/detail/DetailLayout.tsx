@@ -35,13 +35,13 @@ export function DetailLayout({ backTo, eyebrow, title, sentence, items, focusId,
   }, [goBack])
 
   return (
-    <main className="mx-auto flex h-dvh max-w-[480px] flex-col px-[22px] pb-[max(24px,env(safe-area-inset-bottom))] pt-[max(20px,env(safe-area-inset-top))]">
+    <main className="mx-auto flex h-dvh max-w-[480px] flex-col px-[22px] pt-[max(20px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]">
       <header className="relative z-10">
         <Link
           to="/"
           search={{ vista: backTo }}
           aria-label="Volver"
-          className="glass grid size-9 place-items-center rounded-full text-ink transition-transform duration-200 ease-spring hover:-translate-y-px active:scale-95"
+          className="grid size-9 place-items-center rounded-full text-ink glass transition-transform duration-200 ease-spring hover:-translate-y-px active:scale-95"
         >
           <ChevronLeft aria-hidden="true" className="size-[18px]" strokeWidth={2.2} />
         </Link>
@@ -61,7 +61,9 @@ export function DetailLayout({ backTo, eyebrow, title, sentence, items, focusId,
         className="my-2 min-h-0 flex-1"
         // Tapping around the bubble closes the detail, like the back arrow.
         onBackgroundTap={goBack}
-        overlay={ring ? ({ radius }) => <ProgressRing radius={radius} value={ring.value} label={ring.label} /> : undefined}
+        overlay={
+          ring ? ({ radius }) => <ProgressRing radius={radius} value={ring.value} label={ring.label} /> : undefined
+        }
       />
 
       <div className="relative z-10 grid gap-2.5">{actions}</div>

@@ -17,7 +17,14 @@ export type BubbleVisual = {
  * made of a handful of SVG primitives, so translating them to Path2D keeps the
  * drawing synchronous (no image decode) and crisp at any size.
  */
-export function drawIcon(g: CanvasRenderingContext2D, icon: IconNode, x: number, y: number, size: number, color: string) {
+export function drawIcon(
+  g: CanvasRenderingContext2D,
+  icon: IconNode,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+) {
   g.save()
   g.translate(x, y)
   g.scale(size / 24, size / 24)
@@ -48,7 +55,10 @@ export function drawIcon(g: CanvasRenderingContext2D, icon: IconNode, x: number,
         break
       case 'polyline':
       case 'polygon': {
-        const pts = String(a.points).trim().split(/[\s,]+/).map(Number)
+        const pts = String(a.points)
+          .trim()
+          .split(/[\s,]+/)
+          .map(Number)
         pts.forEach((v, i) => i % 2 === 0 && (i === 0 ? p.moveTo(v, pts[i + 1]!) : p.lineTo(v, pts[i + 1]!)))
         if (tag === 'polygon') p.closePath()
         break

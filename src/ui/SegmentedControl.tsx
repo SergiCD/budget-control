@@ -19,7 +19,7 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
   const name = useId()
 
   return (
-    <fieldset className={`glass inline-flex gap-0.5 rounded-pill p-1 ${className}`}>
+    <fieldset className={`inline-flex gap-0.5 rounded-pill p-1 glass ${className}`}>
       <legend className="sr-only">{label}</legend>
       {options.map((o) => {
         const on = o.value === value

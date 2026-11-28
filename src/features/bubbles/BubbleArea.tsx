@@ -27,7 +27,15 @@ const noop = () => {}
  * box and hands it, with the items, to the persistent <BubbleStage/> in the root
  * layout, which does the drawing.
  */
-export function BubbleArea({ items, label, onSelect = noop, focusId = null, overlay, onBackgroundTap, className }: Props) {
+export function BubbleArea({
+  items,
+  label,
+  onSelect = noop,
+  focusId = null,
+  overlay,
+  onBackgroundTap,
+  className,
+}: Props) {
   const owner = useId()
   const ref = useRef<HTMLDivElement>(null)
   const show = useBubbles((s) => s.show)
@@ -40,7 +48,14 @@ export function BubbleArea({ items, label, onSelect = noop, focusId = null, over
     const publish = () => {
       const r = el.getBoundingClientRect()
       setSize((s) => (s.width === r.width && s.height === r.height ? s : { width: r.width, height: r.height }))
-      show({ owner, items, onSelect, focusId, label, area: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } })
+      show({
+        owner,
+        items,
+        onSelect,
+        focusId,
+        label,
+        area: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
+      })
     }
     // The effect re-runs whenever a prop changes, so `publish` always closes over current props.
     publish()

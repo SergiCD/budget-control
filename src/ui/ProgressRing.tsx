@@ -73,7 +73,7 @@ export function ProgressRing({ radius, value, label }: Props) {
         />
       </svg>
       <motion.span
-        className="tabular absolute whitespace-nowrap text-[18px] font-medium text-ink"
+        className="absolute text-[18px] font-medium tabular whitespace-nowrap text-ink"
         style={{ left: lx, top: ly, transform: shift }}
         initial={{ opacity: still ? 1 : 0 }}
         animate={{ opacity: 1 }}

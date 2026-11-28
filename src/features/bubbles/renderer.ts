@@ -175,7 +175,13 @@ export class LensRenderer implements BubbleRenderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     const u = (name: string) => gl.getUniformLocation(this.program, name)
-    this.uniforms = { res: u('res'), count: u('count'), bubbles: u('bubbles'), heading: u('heading'), glass: u('glass') }
+    this.uniforms = {
+      res: u('res'),
+      count: u('count'),
+      bubbles: u('bubbles'),
+      heading: u('heading'),
+      glass: u('glass'),
+    }
   }
 
   resize(width: number, height: number, dpr: number) {

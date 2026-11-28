@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 ## [0.4.0] — 2026-11-28 · Phase 4: detail screens
 
 ### Added
+
 - Tapping a bubble opens its detail. The same bubble glides to the middle and
   grows while the others step back into soft, blurred blobs; going back reverses
   it. Nothing is unmounted on the way: the stage keeps one world across routes.
@@ -25,6 +26,7 @@ All notable changes to this project are documented here. The format follows
   like the back arrow and Escape.
 
 ### Fixed
+
 - A held or focused bubble could be pushed by a large one: its "immovable" mass
   was smaller than a big bubble's r².
 - A paint error could freeze the scene for good; the loop now recovers, and
@@ -36,6 +38,7 @@ All notable changes to this project are documented here. The format follows
 ## [0.3.0] — 2026-11-28 · Phase 3: home screen
 
 ### Added
+
 - Home switches between **Categorías** (this month's spend) and **Suscripciones**
   (what each costs per month), kept in the URL as `?vista=`.
 - Subscription bubbles show the brand's real logo (Simple Icons) on a white disc.
@@ -49,17 +52,20 @@ All notable changes to this project are documented here. The format follows
   and trial ends) and **Movimientos** (this month's expenses by day).
 
 ### Changed
+
 - Switching views no longer makes the bubbles bounce hard: new ones grow in
   from nothing in a ripple, old ones shrink away without pushing, and speed
   from overlap correction is capped.
 
 ### Notes
+
 - "Añadir" (phase 5) and the Ahora / Ideal switch (phase 6) are left out until
   they work, rather than shown disabled.
 
 ## [0.2.0] — 2026-11-28 · Phase 2: bubble scene
 
 ### Added
+
 - Liquid-glass bubble scene: one WebGL lens shader for every bubble, adapted
   from Bencho's Glass bubble, with a Canvas 2D fallback when WebGL is missing.
 - 2D physics: bubbles pack around the centre, make room when one grows, follow
@@ -70,11 +76,13 @@ All notable changes to this project are documented here. The format follows
 - The demo month now includes subscription charges already taken.
 
 ### Changed
+
 - Category glyphs come from the `lucide` package.
 
 ## [0.1.0] — 2026-11-28 · Phase 1: foundations
 
 ### Added
+
 - Vite + React 19 + TypeScript project with TanStack Router and Tailwind v4.
 - Design tokens: neutral palette, a single red accent and a vivid category set.
 - Domain layer: money parsing and formatting in cents, calendar-date helpers,

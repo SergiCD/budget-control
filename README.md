@@ -14,14 +14,14 @@ lives on your device, nothing needs an account, and it will install as a PWA.
 
 ## Stack
 
-| | |
-| --- | --- |
-| App | Vite, React 19, TypeScript (strict) |
-| Routing | TanStack Router, file-based (`src/routes`) |
-| Data | Dexie over IndexedDB, Zod schemas |
-| Styling | Tailwind CSS v4 with design tokens in `src/styles/tokens.css` |
+|                    |                                                                  |
+| ------------------ | ---------------------------------------------------------------- |
+| App                | Vite, React 19, TypeScript (strict)                              |
+| Routing            | TanStack Router, file-based (`src/routes`)                       |
+| Data               | Dexie over IndexedDB, Zod schemas                                |
+| Styling            | Tailwind CSS v4 with design tokens in `src/styles/tokens.css`    |
 | Motion & UI blocks | framer-motion, plus vendored [Bencho](https://bencho.dev) blocks |
-| Tests | Vitest |
+| Tests              | Vitest                                                           |
 
 ## Getting started
 
@@ -35,13 +35,13 @@ npm run dev
 Open <http://localhost:5173>. The first visit seeds a demo month so the app
 never starts empty; `/lab` shows the UI blocks on their own.
 
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | Dev server with hot reload |
-| `npm run build` | Type-check, then production build into `dist/` |
-| `npm run preview` | Serve the production build |
-| `npm test` | Run the unit tests once |
-| `npm run typecheck` | Type-check only |
+| Script              | What it does                                   |
+| ------------------- | ---------------------------------------------- |
+| `npm run dev`       | Dev server with hot reload                     |
+| `npm run build`     | Type-check, then production build into `dist/` |
+| `npm run preview`   | Serve the production build                     |
+| `npm test`          | Run the unit tests once                        |
+| `npm run typecheck` | Type-check only                                |
 
 ## Project layout
 

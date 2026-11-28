@@ -53,7 +53,12 @@ export function categoriesView(data: MonthData, filter: string | undefined, mont
     label: `Gastado en ${monthName}`,
     total: rows.reduce((s, r) => s + r.spentCents, 0),
     items: rows.map((r) => ({
-      visual: { id: r.c.id, color: r.color, mark: { kind: 'glyph', icon: categoryIcon(r.c.icon) }, dimmed: active ? !active(r) : false },
+      visual: {
+        id: r.c.id,
+        color: r.color,
+        mark: { kind: 'glyph', icon: categoryIcon(r.c.icon) },
+        dimmed: active ? !active(r) : false,
+      },
       amount: r.spentCents,
       label: `${r.c.name}, ${formatEUR(r.spentCents, { whole: true })}`,
     })),
@@ -77,7 +82,14 @@ export function subscriptionsView(data: MonthData, filter: string | undefined, k
       const b = brand(s.brand)
       const cat = byId.get(s.categoryId)
       const color = b?.color ?? (cat ? CATEGORY_COLORS[cat.hue] : CATEGORY_COLORS.subs)
-      return { s, b, cat, color, monthly: monthlyEquivalent(s.amountCents, s.cadence), flags: subscriptionFlags(s, data.today) }
+      return {
+        s,
+        b,
+        cat,
+        color,
+        monthly: monthlyEquivalent(s.amountCents, s.cadence),
+        flags: subscriptionFlags(s, data.today),
+      }
     })
 
   const matches: Record<string, (r: (typeof rows)[number]) => boolean> = {
@@ -94,7 +106,9 @@ export function subscriptionsView(data: MonthData, filter: string | undefined, k
       visual: {
         id: r.s.id,
         color: r.color,
-        mark: r.b ? { kind: 'brand', path: r.b.path } : { kind: 'glyph', icon: categoryIcon(r.cat?.icon ?? 'refresh-cw') },
+        mark: r.b
+          ? { kind: 'brand', path: r.b.path }
+          : { kind: 'glyph', icon: categoryIcon(r.cat?.icon ?? 'refresh-cw') },
         dimmed: r.flags.cancelled || (active ? !active(r) : false),
       },
       amount: r.monthly,

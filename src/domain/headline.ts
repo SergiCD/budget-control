@@ -31,7 +31,13 @@ type HeadlineInput = {
  */
 export function headline({ today, categories, spent, subscriptions }: HeadlineInput): string {
   const trial = subscriptions
-    .filter((s) => s.status === 'trial' && s.trialEndsAt && daysBetween(today, s.trialEndsAt) >= 0 && daysBetween(today, s.trialEndsAt) <= 7)
+    .filter(
+      (s) =>
+        s.status === 'trial' &&
+        s.trialEndsAt &&
+        daysBetween(today, s.trialEndsAt) >= 0 &&
+        daysBetween(today, s.trialEndsAt) <= 7,
+    )
     .toSorted((a, b) => a.trialEndsAt!.localeCompare(b.trialEndsAt!))[0]
   if (trial) {
     return `La prueba de ${trial.name} acaba ${relativeDay(today, trial.trialEndsAt!)}; después, ${formatEUR(trial.amountCents)} al mes.`
@@ -46,7 +52,10 @@ export function headline({ today, categories, spent, subscriptions }: HeadlineIn
   }
 
   const renewal = subscriptions
-    .filter((s) => s.status === 'active' && daysBetween(today, s.nextChargeAt) >= 0 && daysBetween(today, s.nextChargeAt) <= 3)
+    .filter(
+      (s) =>
+        s.status === 'active' && daysBetween(today, s.nextChargeAt) >= 0 && daysBetween(today, s.nextChargeAt) <= 3,
+    )
     .toSorted((a, b) => a.nextChargeAt.localeCompare(b.nextChargeAt))[0]
   if (renewal) {
     return `${renewal.name} se renueva ${relativeDay(today, renewal.nextChargeAt)}: ${formatEUR(renewal.amountCents)}.`

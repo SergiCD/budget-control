@@ -7,7 +7,8 @@ import { db } from './database'
  */
 
 export async function setCategoryBudget(categoryId: string, monthlyBudgetCents: Cents): Promise<void> {
-  if (!Number.isInteger(monthlyBudgetCents) || monthlyBudgetCents < 0) throw new RangeError('Budget must be whole cents, 0 or more')
+  if (!Number.isInteger(monthlyBudgetCents) || monthlyBudgetCents < 0)
+    throw new RangeError('Budget must be whole cents, 0 or more')
   await db.categories.update(categoryId, { monthlyBudgetCents })
 }
 

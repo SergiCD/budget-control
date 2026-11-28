@@ -36,7 +36,11 @@ export function RollingNumber({ value, format, className }: Props) {
       <span aria-hidden="true">
         {chars.map((ch, i) =>
           /\d/.test(ch) ? (
-            <Column key={`d${digitsAfter[i]}`} count={Math.floor(value / 10 ** digitsAfter[i]!)} place={digitsAfter[i]!} />
+            <Column
+              key={`d${digitsAfter[i]}`}
+              count={Math.floor(value / 10 ** digitsAfter[i]!)}
+              place={digitsAfter[i]!}
+            />
           ) : (
             // Keyed from the right so separators keep their identity when the number grows.
             <span key={`s${chars.length - i}`}>{ch}</span>
@@ -62,7 +66,11 @@ function Column({ count, place }: { count: number; place: number }) {
   }, [count, place, spring, still])
 
   return (
-    <span aria-hidden="true" className="inline-block overflow-hidden align-top" style={{ height: `${CELL}em`, lineHeight: `${CELL}em` }}>
+    <span
+      aria-hidden="true"
+      className="inline-block overflow-hidden align-top"
+      style={{ height: `${CELL}em`, lineHeight: `${CELL}em` }}
+    >
       <motion.span className="block" style={{ y }}>
         {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d, i) => (
           <span key={i} className="block" style={{ height: `${CELL}em` }}>

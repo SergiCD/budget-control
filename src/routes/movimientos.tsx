@@ -31,13 +31,13 @@ function Transactions() {
   }, [expenses, month, categoria])
 
   return (
-    <main className="mx-auto max-w-[480px] px-[22px] pb-32 pt-[max(24px,env(safe-area-inset-top))]">
+    <main className="mx-auto max-w-[480px] px-[22px] pt-[max(24px,env(safe-area-inset-top))] pb-32">
       <h1 className="text-title font-medium tracking-[-0.03em]">Movimientos</h1>
       {only && (
         <Link
           to="/movimientos"
           aria-label={`Quitar el filtro ${only.name}`}
-          className="glass mt-3 inline-flex h-9 items-center gap-1.5 rounded-pill pl-3.5 pr-2.5 text-[14px] font-medium"
+          className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-pill pr-2.5 pl-3.5 text-[14px] font-medium glass"
         >
           {only.name}
           <X aria-hidden="true" className="size-4 text-muted" />
@@ -57,12 +57,16 @@ function Transactions() {
                 const c = byId.get(e.categoryId)
                 return (
                   <li key={e.id} className="flex items-center gap-3 py-3">
-                    <span className="size-2.5 shrink-0 rounded-full" style={{ background: c ? CATEGORY_COLORS[c.hue] : undefined }} aria-hidden="true" />
+                    <span
+                      className="size-2.5 shrink-0 rounded-full"
+                      style={{ background: c ? CATEGORY_COLORS[c.hue] : undefined }}
+                      aria-hidden="true"
+                    />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-body">{e.merchant ?? c?.name}</span>
                       <span className="block text-label text-muted">{c?.name}</span>
                     </span>
-                    <span className="tabular text-body font-medium">{formatEUR(e.amountCents)}</span>
+                    <span className="text-body font-medium tabular">{formatEUR(e.amountCents)}</span>
                   </li>
                 )
               })}

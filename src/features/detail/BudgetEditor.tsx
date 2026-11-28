@@ -17,15 +17,19 @@ export function BudgetEditor({ categoryId, initial, onClose }: Props) {
 
   return (
     <div className="grid gap-2.5">
-      <div className="glass flex items-center justify-between rounded-sheet p-2">
+      <div className="flex items-center justify-between rounded-sheet p-2 glass">
         <StepButton label="Restar 10 €" onClick={() => nudge(-STEP)} disabled={value === 0}>
           <Minus className="size-5" aria-hidden="true" />
         </StepButton>
         <div className="text-center">
           <p className="text-label font-medium text-muted">Presupuesto mensual</p>
-          <p className="text-[28px] font-medium leading-tight">
+          <p className="text-[28px] leading-tight font-medium">
             {/* Whole euros: the digits the counter rolls must be the digits it shows. */}
-            <RollingNumber value={Math.round(value / 100)} format={(euros) => formatEUR(euros * 100, { whole: true })} className="tabular" />
+            <RollingNumber
+              value={Math.round(value / 100)}
+              format={(euros) => formatEUR(euros * 100, { whole: true })}
+              className="tabular"
+            />
           </p>
         </div>
         <StepButton label="Sumar 10 €" onClick={() => nudge(STEP)} disabled={value === MAX}>
@@ -48,7 +52,17 @@ export function BudgetEditor({ categoryId, initial, onClose }: Props) {
   )
 }
 
-function StepButton({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled: boolean; children: React.ReactNode }) {
+function StepButton({
+  label,
+  onClick,
+  disabled,
+  children,
+}: {
+  label: string
+  onClick: () => void
+  disabled: boolean
+  children: React.ReactNode
+}) {
   return (
     <button
       type="button"

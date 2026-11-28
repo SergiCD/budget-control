@@ -3,15 +3,31 @@ import { categoryFlags, subscriptionFlags } from './flags'
 import type { Subscription } from './schemas'
 
 const sub = (over: Partial<Subscription> = {}): Subscription => ({
-  id: 'n', name: 'Netflix', amountCents: 1399, cadence: 'monthly', startedAt: '2021-03-14',
-  nextChargeAt: '2026-12-04', status: 'active', categoryId: 'subs', ...over,
+  id: 'n',
+  name: 'Netflix',
+  amountCents: 1399,
+  cadence: 'monthly',
+  startedAt: '2021-03-14',
+  nextChargeAt: '2026-12-04',
+  status: 'active',
+  categoryId: 'subs',
+  ...over,
 })
 
 describe('categoryFlags', () => {
   it('separates "over" from "near"', () => {
-    expect(categoryFlags({ spentCents: 900, budgetCents: 1000, ratio: 0.9, over: false })).toEqual({ over: false, near: true })
-    expect(categoryFlags({ spentCents: 1100, budgetCents: 1000, ratio: 1.1, over: true })).toEqual({ over: true, near: false })
-    expect(categoryFlags({ spentCents: 100, budgetCents: 0, ratio: null, over: false })).toEqual({ over: false, near: false })
+    expect(categoryFlags({ spentCents: 900, budgetCents: 1000, ratio: 0.9, over: false })).toEqual({
+      over: false,
+      near: true,
+    })
+    expect(categoryFlags({ spentCents: 1100, budgetCents: 1000, ratio: 1.1, over: true })).toEqual({
+      over: true,
+      near: false,
+    })
+    expect(categoryFlags({ spentCents: 100, budgetCents: 0, ratio: null, over: false })).toEqual({
+      over: false,
+      near: false,
+    })
   })
 })
 

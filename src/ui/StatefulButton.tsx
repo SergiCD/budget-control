@@ -44,8 +44,7 @@ export function StatefulButton({ labels, onRun, variant = 'primary', state: cont
     }
   }
 
-  const tone =
-    variant === 'primary' ? 'bg-ink text-white' : 'bg-surface text-ink shadow-[var(--shadow-glass)]'
+  const tone = variant === 'primary' ? 'bg-ink text-white' : 'bg-surface text-ink shadow-[var(--shadow-glass)]'
 
   return (
     <button
@@ -66,7 +65,12 @@ export function StatefulButton({ labels, onRun, variant = 'primary', state: cont
           exit={{ y: -14, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 420, damping: 34 }}
         >
-          {state === 'busy' && <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent opacity-80" />}
+          {state === 'busy' && (
+            <span
+              aria-hidden="true"
+              className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent opacity-80"
+            />
+          )}
           {state === 'done' && <Check aria-hidden="true" className="size-[18px]" strokeWidth={2.4} />}
           {labels[state]}
         </motion.span>

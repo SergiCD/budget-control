@@ -38,7 +38,12 @@ describe('chargesBetween', () => {
   })
 
   it('skips charges that fall inside a trial', () => {
-    const trial = sub({ status: 'trial', startedAt: '2026-11-04', nextChargeAt: '2026-11-04', trialEndsAt: '2026-12-03' })
+    const trial = sub({
+      status: 'trial',
+      startedAt: '2026-11-04',
+      nextChargeAt: '2026-11-04',
+      trialEndsAt: '2026-12-03',
+    })
     expect(chargesBetween(trial, '2026-11-01', '2027-01-31')).toEqual(['2026-12-04', '2027-01-04'])
   })
 })

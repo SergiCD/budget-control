@@ -28,14 +28,16 @@ export const Route = createFileRoute('/lab')({
  */
 function Lab() {
   return (
-    <main className="mx-auto max-w-[1200px] px-4 pb-24 pt-12 sm:px-10">
+    <main className="mx-auto max-w-[1200px] px-4 pt-12 pb-24 sm:px-10">
       <Link to="/" className="text-label font-medium text-muted hover:text-ink">
         ← Inicio
       </Link>
-      <h1 className="mt-4 text-[clamp(32px,5vw,48px)] font-medium leading-[1.05] tracking-[-0.04em]">Laboratorio de bloques</h1>
+      <h1 className="mt-4 text-[clamp(32px,5vw,48px)] leading-[1.05] font-medium tracking-[-0.04em]">
+        Laboratorio de bloques
+      </h1>
       <p className="mt-3 max-w-[62ch] text-body leading-relaxed text-ink-2">
-        Bloques gratuitos de Bencho (MIT) con nuestra paleta y tipografía. El contenido de cada bloque sigue siendo el de
-        ejemplo; se sustituye al integrarlo en su pantalla.
+        Bloques gratuitos de Bencho (MIT) con nuestra paleta y tipografía. El contenido de cada bloque sigue siendo el
+        de ejemplo; se sustituye al integrarlo en su pantalla.
       </p>
 
       <div className="mt-10 grid gap-5 md:grid-cols-2">
@@ -70,7 +72,9 @@ function Lab() {
 
 function Bench({ name, use, wide, children }: { name: string; use: string; wide?: boolean; children: ReactNode }) {
   return (
-    <section className={`min-w-0 rounded-card bg-surface p-5 shadow-[0_1px_0_var(--color-hair)] ${wide ? 'md:col-span-2' : ''}`}>
+    <section
+      className={`min-w-0 rounded-card bg-surface p-5 shadow-[0_1px_0_var(--color-hair)] ${wide ? 'md:col-span-2' : ''}`}
+    >
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-[17px] font-medium tracking-[-0.01em]">{name}</h2>
         <p className="text-label font-medium text-muted">{use}</p>

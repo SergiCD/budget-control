@@ -14,7 +14,11 @@ export const Route = createFileRoute('/suscripciones/$id')({
 
 const since = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' })
 const PER = { weekly: 'a la semana', monthly: 'al mes', yearly: 'al año' } as const
-const EVERY = { weekly: 'Se renueva cada semana', monthly: 'Se renueva cada mes', yearly: 'Se renueva cada año' } as const
+const EVERY = {
+  weekly: 'Se renueva cada semana',
+  monthly: 'Se renueva cada mes',
+  yearly: 'Se renueva cada año',
+} as const
 
 function SubscriptionDetail() {
   const { id } = Route.useParams()
@@ -64,7 +68,11 @@ function SubscriptionDetail() {
       ring={cancelled || total === 0 ? null : { value: monthly / total, label: formatEUR(sub.amountCents) }}
       actions={
         cancelled && state !== 'done' ? (
-          <StatefulButton key="restore" labels={{ idle: 'Reactivar', busy: 'Reactivando…', done: 'Reactivada' }} onRun={restore} />
+          <StatefulButton
+            key="restore"
+            labels={{ idle: 'Reactivar', busy: 'Reactivando…', done: 'Reactivada' }}
+            onRun={restore}
+          />
         ) : (
           <>
             {state === 'done' ? (
@@ -86,7 +94,11 @@ function SubscriptionDetail() {
             )}
             <StatefulButton
               key="cancel"
-              labels={{ idle: sub.status === 'trial' ? 'Cancelar la prueba' : `Cancelar ${sub.name}`, busy: 'Cancelando…', done: 'Cancelada' }}
+              labels={{
+                idle: sub.status === 'trial' ? 'Cancelar la prueba' : `Cancelar ${sub.name}`,
+                busy: 'Cancelando…',
+                done: 'Cancelada',
+              }}
               state={state}
               onStateChange={setState}
               onRun={async () => {

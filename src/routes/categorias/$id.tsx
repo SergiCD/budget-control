@@ -38,7 +38,11 @@ function CategoryDetail() {
   return (
     <DetailLayout
       backTo="categorias"
-      eyebrow={p.ratio === null ? 'Sin presupuesto' : `Presupuesto de ${monthName(data.month)} · ${formatEUR(p.budgetCents, { whole: true })}`}
+      eyebrow={
+        p.ratio === null
+          ? 'Sin presupuesto'
+          : `Presupuesto de ${monthName(data.month)} · ${formatEUR(p.budgetCents, { whole: true })}`
+      }
       title={category.name}
       sentence={sentence}
       items={items}
