@@ -1,5 +1,6 @@
 import { Outlet, createRootRoute } from '@tanstack/react-router'
 import { BubbleStage } from '@/features/bubbles'
+import { TabBar } from '@/features/nav/TabBar'
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -11,6 +12,7 @@ function RootLayout() {
     <>
       <BubbleStage />
       <Outlet />
+      <TabBar />
     </>
   )
 }
