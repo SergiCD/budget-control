@@ -5,6 +5,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Team workflow: `CONTRIBUTING.md`, a pull request template, `CODEOWNERS` and a
+  CI workflow that runs types, lint, formatting, tests and the build on every PR.
+- oxlint and Prettier (`npm run lint`, `npm run format`, `npm run check`).
+
+### Changed
+
+- Code tidied to the new lint rules: no refs or impure calls during render,
+  native radio inputs for the view switch, a fieldset for the filters.
+- `useMonthData` moved to `src/hooks`, where the architecture says data hooks
+  live.
+
+### Removed
+
+- `hitTest` from the physics module, unused since bubbles became real buttons.
+
 ## [0.4.0] — 2026-11-28 · Phase 4: detail screens
 
 ### Added
