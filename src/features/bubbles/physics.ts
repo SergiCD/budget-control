@@ -20,6 +20,10 @@ export type Body = {
   /** Current radius; eases toward `targetR` so size changes push neighbours smoothly. */
   r: number
   targetR: number
+  /** On its way out: shrinking to nothing, colliding with nobody, removed once gone. */
+  leaving?: boolean
+  /** Frames to wait before growing in, so a new set of bubbles arrives in a ripple. */
+  delay?: number
 }
 
 export type Rect = { left: number; top: number; right: number; bottom: number }
@@ -38,6 +42,12 @@ const DAMPING = 0.9 // velocity kept per frame for free bodies
 const GRAB_SPRING = 0.22 // how hard a grabbed body chases the pointer
 const GRAB_DAMPING = 0.66 // heavier damping while held, so it never orbits the finger
 const GROW_RATE = 0.12 // fraction of the remaining radius change applied per frame
+const ENTER_STAGGER = 3 // frames between one new bubble starting to grow and the next
+const GONE_RADIUS = 0.5 // a leaving body this small is removed
+// The overlap solver moves bodies, and position-based velocity turns that into
+// speed. Capping free bodies keeps a crowded rearrangement from flinging them;
+// a held body is exempt so a drag can still be thrown.
+const MAX_SPEED = 6 // px per frame
 const GAP = 3 // breathing room between bubbles, px
 const SOLVER_PASSES = 3 // overlap passes per step; more = stiffer packing
 const HELD_MASS = 1e3 // a held body shoves others without being shoved back
@@ -58,7 +68,8 @@ export function step(world: World, dt: number): void {
   const start = bodies.map((b) => [b.x, b.y] as const)
 
   for (const b of bodies) {
-    b.r += (b.targetR - b.r) * Math.min(1, GROW_RATE * dt)
+    if (b.delay && b.delay > 0) b.delay = Math.max(0, b.delay - dt)
+    else b.r += (b.targetR - b.r) * Math.min(1, GROW_RATE * dt)
     if (grab && grab.id === b.id) {
       const k = Math.pow(GRAB_DAMPING, dt)
       b.vx = (b.vx + (grab.x - b.x) * GRAB_SPRING * dt) * k
@@ -78,6 +89,7 @@ export function step(world: World, dt: number): void {
       for (let j = i + 1; j < bodies.length; j++) {
         const a = bodies[i]!
         const b = bodies[j]!
+        if (a.leaving || b.leaving) continue
         const dx = b.x - a.x
         const dy = b.y - a.y
         const dist = Math.hypot(dx, dy) || 0.01
@@ -112,49 +124,66 @@ export function step(world: World, dt: number): void {
     const [x0, y0] = start[i]!
     b.vx = (b.x - x0) / dt
     b.vy = (b.y - y0) / dt
+    const speed = Math.hypot(b.vx, b.vy)
+    if (speed > MAX_SPEED && !(grab && grab.id === b.id)) {
+      b.vx *= MAX_SPEED / speed
+      b.vy *= MAX_SPEED / speed
+    }
   })
+
+  world.bodies = bodies.filter((b) => !(b.leaving && b.r < GONE_RADIUS))
 }
 
 /** True when nothing is moving, growing or held — the render loop can park. */
 export function isSettled(world: World): boolean {
   if (world.grab) return false
   return world.bodies.every(
-    (b) => Math.abs(b.vx) + Math.abs(b.vy) < SETTLE_SPEED && Math.abs(b.targetR - b.r) < 0.05,
+    (b) => !b.leaving && !b.delay && Math.abs(b.vx) + Math.abs(b.vy) < SETTLE_SPEED && Math.abs(b.targetR - b.r) < 0.05,
   )
 }
 
 /**
- * Brings the world in line with a new set of bubbles: keeps the position of the
- * ones that already exist, resizes them, drops the ones that are gone and places
- * new ones on a golden-angle spiral around the centre, biggest first.
+ * Brings the world in line with a new set of bubbles. Ones that already exist
+ * keep their place and ease to their new size; ones that are gone shrink away;
+ * new ones start at nothing on a golden-angle spiral around the centre, biggest
+ * first, and grow in one after another. Nothing ever appears at full size on
+ * top of something else, which is what used to make a view switch explode.
  */
 export function syncBodies(world: World, next: readonly { id: string; radius: number }[]): void {
-  const existing = new Map(world.bodies.map((b) => [b.id, b]))
+  const wanted = new Map(next.map((n) => [n.id, n.radius]))
+  const existing = new Map(world.bodies.filter((b) => !b.leaving).map((b) => [b.id, b]))
   const c = centreOf(world.bounds)
   const fresh = next.filter((n) => !existing.has(n.id)).sort((a, b) => b.radius - a.radius)
   const meanR = next.reduce((s, n) => s + n.radius, 0) / Math.max(1, next.length)
   const golden = Math.PI * (3 - Math.sqrt(5))
-  const offset = world.bodies.length
 
-  world.bodies = next.map((n) => {
-    const kept = existing.get(n.id)
-    if (kept) {
-      kept.targetR = n.radius
-      return kept
+  for (const b of world.bodies) {
+    const r = wanted.get(b.id)
+    if (r === undefined) {
+      b.leaving = true
+      b.targetR = 0
+      b.delay = 0
+    } else if (!b.leaving) {
+      b.targetR = r
     }
-    const i = offset + fresh.indexOf(n)
-    const dist = Math.sqrt(i) * meanR * 1.6
-    return {
+  }
+  // A body that was leaving and comes back is treated as new, so drop the ghost.
+  world.bodies = world.bodies.filter((b) => !(b.leaving && wanted.has(b.id)))
+
+  fresh.forEach((n, i) => {
+    const dist = Math.sqrt(i) * meanR * 1.4
+    world.bodies.push({
       id: n.id,
       x: c.x + Math.cos(i * golden) * dist,
       y: c.y + Math.sin(i * golden) * dist,
       vx: 0,
       vy: 0,
-      r: n.radius,
+      r: 0,
       targetR: n.radius,
-    }
+      delay: i * ENTER_STAGGER,
+    })
   })
-  if (world.grab && !existing.has(world.grab.id) && !next.some((n) => n.id === world.grab!.id)) world.grab = null
+  if (world.grab && !wanted.has(world.grab.id)) world.grab = null
 }
 
 /** Runs the world until it settles (or a frame budget runs out). Used for reduced motion and tests. */
@@ -172,7 +201,7 @@ export function settle(world: World, maxFrames = 2000): number {
 export function hitTest(world: World, x: number, y: number): Body | null {
   let hit: Body | null = null
   for (const b of world.bodies) {
-    if (Math.hypot(x - b.x, y - b.y) <= b.r && (!hit || b.r < hit.r)) hit = b
+    if (!b.leaving && Math.hypot(x - b.x, y - b.y) <= b.r && (!hit || b.r < hit.r)) hit = b
   }
   return hit
 }

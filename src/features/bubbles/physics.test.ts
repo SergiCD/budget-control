@@ -50,13 +50,46 @@ describe('bubble physics', () => {
     expect(worstOverlap(world)).toBeLessThan(0.5)
   })
 
-  it('keeps positions of existing bubbles and drops removed ones', () => {
+  it('keeps positions of existing bubbles and shrinks removed ones away', () => {
     const world = settled()
     const before = { ...world.bodies.find((b) => b.id === 'home')! }
     syncBodies(world, specs.filter((s) => s.id !== 'health'))
-    expect(world.bodies).toHaveLength(specs.length - 1)
     const home = world.bodies.find((b) => b.id === 'home')!
     expect([home.x, home.y]).toEqual([before.x, before.y])
+    expect(world.bodies.find((b) => b.id === 'health')).toMatchObject({ leaving: true, targetR: 0 })
+    settle(world)
+    expect(world.bodies.map((b) => b.id)).not.toContain('health')
+  })
+
+  it('grows new bubbles in from nothing, one after another', () => {
+    const world = createWorld(box)
+    syncBodies(world, specs)
+    expect(world.bodies.every((b) => b.r === 0)).toBe(true)
+    const delays = world.bodies.map((b) => b.delay ?? 0)
+    expect(new Set(delays).size).toBe(specs.length)
+  })
+
+  it('swaps one whole set for another without flinging anything', () => {
+    const world = settled()
+    const other = specs.map((s, i) => ({ id: `sub-${i}`, radius: s.radius * 0.9 }))
+    syncBodies(world, other)
+    let fastest = 0
+    for (let f = 0; f < 600; f++) {
+      step(world, 1)
+      for (const b of world.bodies) fastest = Math.max(fastest, Math.hypot(b.vx, b.vy))
+    }
+    expect(fastest).toBeLessThanOrEqual(6)
+    expect(world.bodies.map((b) => b.id).sort()).toEqual(other.map((o) => o.id).sort())
+    expect(worstOverlap(world)).toBeLessThan(0.5)
+  })
+
+  it('lets a returning bubble come back as new', () => {
+    const world = settled()
+    syncBodies(world, specs.filter((s) => s.id !== 'fun'))
+    syncBodies(world, specs)
+    const fun = world.bodies.filter((b) => b.id === 'fun')
+    expect(fun).toHaveLength(1)
+    expect(fun[0]!.leaving).toBeFalsy()
   })
 
   it('pulls a grabbed bubble to the pointer and lets it settle back after release', () => {

@@ -9,7 +9,7 @@ sized by what was spent, packed by physics and rendered as liquid glass.
 | --- | --- |
 | `layout.ts` | Amount → radius. Area tracks money (`r ∝ √amount`), the cluster is scaled to cover 30 % of its box, and nothing drops below a 44 px tap target. |
 | `physics.ts` | A small 2D world: attraction to the centre, overlap resolution, a spring for the dragged bubble. Pure TypeScript, unit-tested. |
-| `sprites.ts` | Paints the disc under each lens — vivid fill and white Lucide glyph — and caches it per size. |
+| `sprites.ts` | Paints the disc under each lens and caches it per size and state: a vivid fill with a white Lucide glyph for categories, a white disc with the brand's own logo for subscriptions. A dimmed disc (filtered out) is washed toward the ground while its glass stays. |
 | `renderer.ts` | `LensRenderer` (WebGL shader) and `FlatRenderer` (Canvas 2D fallback). |
 | `store.ts` | Zustand store: what to draw, where, and who to tell on selection. |
 | `BubbleArea.tsx` | Placed by a screen to say "the cluster goes here". Measures itself and publishes. |
@@ -34,6 +34,21 @@ No gravity. Each frame:
 4. Velocity is recomputed from how far each body actually moved
    (position-based dynamics). Without this step the pull and the overlap
    correction fight each other and a packed cluster never comes to rest.
+   Free bodies are capped at 6 px per frame, so a big rearrangement cannot
+   turn solver corrections into a fling; the held body is exempt so a drag can
+   still be thrown.
+
+### Arriving and leaving
+
+When the set of bubbles changes (switching between categories and
+subscriptions replaces all of them), nothing appears at full size on top of
+something else. New bodies start at radius 0 and grow in one after another,
+three frames apart; bodies that are no longer wanted shrink to nothing, stop
+colliding and are removed once gone. Their disc stays on screen while they
+shrink because the stage keeps a visual until its body is removed.
+
+Swapping the demo's seven categories for its seven subscriptions peaked at
+30.5 px per frame before this change and 4.2 px after.
 
 Time is measured in frames (`dt` = 1 at 60 fps) and damping is raised to the
 power of `dt`, so a dropped frame removes the same energy as the two it

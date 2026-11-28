@@ -36,3 +36,13 @@ SOFTWARE.
 
 Category glyphs are Lucide icons, used through `lucide-react` and inlined as
 paths in the design prototypes. ISC licence, © Lucide Contributors.
+
+## Simple Icons
+
+Subscription logos come from the `simple-icons` package, released under CC0 1.0.
+The marks themselves are trademarks of their respective owners and are shown
+only to identify the service a subscription belongs to.
+
+The odometer technique in `src/ui/RollingNumber.tsx` follows Bencho's Rolling
+counter block (MIT, see above).
+
