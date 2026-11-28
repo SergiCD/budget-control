@@ -29,8 +29,11 @@ browser's dev tools (Application → IndexedDB).
    story.
 3. **Open a pull request** with the template filled in. Keep it to one
    concern; if a PR needs an "and" in its title, it is probably two.
-4. **CI must pass and one approval is required** before merging. `main` is
-   protected: nobody pushes to it directly, including admins.
+4. **CI must pass and open review comments must be resolved** before
+   merging. A review from @yolanda-moreno is requested automatically; an
+   approval is welcome but not required, so work is never blocked waiting
+   for one. `main` is protected: nobody pushes to it directly, including
+   admins.
 5. **Merge with a merge commit** and delete the branch. The branch's commits
    stay readable in history.
 
@@ -39,6 +42,11 @@ Formatting-only commits go in their own commit and are listed in
 once so `git blame` skips them.
 
 ## Reviewing
+
+Reviews are advisory: they are there to catch problems and share context, not
+to gate every change. A comment still carries weight, because a PR cannot be
+merged while a review conversation is unresolved. Resolve it by fixing the
+point or by replying with the reason it stays.
 
 Look for, in this order:
 

@@ -9,6 +9,8 @@ All notable changes to this project are documented here. The format follows
 
 - Team workflow: `CONTRIBUTING.md`, a pull request template, `CODEOWNERS` and a
   CI workflow that runs types, lint, formatting, tests and the build on every PR.
+  `main` requires a pull request, green CI and resolved review conversations;
+  a review is requested on every PR, but approval is optional.
 - oxlint and Prettier (`npm run lint`, `npm run format`, `npm run check`).
 
 ### Changed
