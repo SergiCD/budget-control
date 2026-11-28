@@ -49,6 +49,7 @@ never starts empty; `/lab` shows the UI blocks on their own.
 src/domain   pure TypeScript: money, dates, schemas, recurrence, spending
 src/db       Dexie database, migrations and the demo seed
 src/routes   one file per screen (TanStack Router)
+src/hooks    live data hooks shared by screens
 src/features screen building blocks; features/bubbles is the glass scene
 src/ui       shared UI; ui/bencho holds the vendored blocks, untouched
 src/styles   design tokens and global CSS
@@ -56,8 +57,8 @@ design/      art-direction boards and prototypes (static HTML)
 docs/        architecture notes and decision records
 ```
 
-More detail in [docs/architecture.md](docs/architecture.md) and
-[docs/domain.md](docs/domain.md).
+More detail in [docs/](docs/README.md). To contribute, read
+[CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Credits
 

@@ -38,6 +38,15 @@ passed; cancelled subscriptions never charge.
 `monthlyEquivalent` puts weekly and yearly prices on a monthly footing
 (52/12 weeks a month) so they can sit in the same total.
 
+## Rules the screens rely on
+
+| Module         | What it decides                                                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `spending.ts`  | Spend per category and month, budget progress, the month-end projection (shown only after day 7, when the pace means something). |
+| `flags.ts`     | Filter flags: over budget, near the limit (≥ 85 %), renewing within 7 days, unused for 60 days.                                  |
+| `headline.ts`  | The single sentence under the home total, by urgency: ending trial, blown budget, renewal in 3 days, then what is left.          |
+| `lifecycle.ts` | Cancelling and restoring. A paid plan keeps working until the day before its next charge; a trial ends today.                    |
+
 ## Coming next
 
 Insight rules (`insights.ts`) and the _Ideal_ projection arrive in phase 6.
