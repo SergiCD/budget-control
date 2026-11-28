@@ -5,6 +5,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-11-28 · Phase 2: bubble scene
+
+### Added
+- Liquid-glass bubble scene: one WebGL lens shader for every bubble, adapted
+  from Bencho's Glass bubble, with a Canvas 2D fallback when WebGL is missing.
+- 2D physics: bubbles pack around the centre, make room when one grows, follow
+  the finger when dragged and stretch along their motion.
+- Home shows this month's spending per category as bubbles; tapping one (or
+  focusing it and pressing Enter) shows its budget in the header.
+- Each bubble is a real button for keyboard and screen readers.
+- The demo month now includes subscription charges already taken.
+
+### Changed
+- Category glyphs come from the `lucide` package.
+
 ## [0.1.0] — 2026-11-28 · Phase 1: foundations
 
 ### Added

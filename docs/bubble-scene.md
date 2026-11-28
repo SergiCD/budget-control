@@ -1,0 +1,70 @@
+# Bubble scene
+
+`src/features/bubbles` draws the spending cluster: one bubble per category,
+sized by what was spent, packed by physics and rendered as liquid glass.
+
+## Pieces
+
+| File | Role |
+| --- | --- |
+| `layout.ts` | Amount → radius. Area tracks money (`r ∝ √amount`), the cluster is scaled to cover 30 % of its box, and nothing drops below a 44 px tap target. |
+| `physics.ts` | A small 2D world: attraction to the centre, overlap resolution, a spring for the dragged bubble. Pure TypeScript, unit-tested. |
+| `sprites.ts` | Paints the disc under each lens — vivid fill and white Lucide glyph — and caches it per size. |
+| `renderer.ts` | `LensRenderer` (WebGL shader) and `FlatRenderer` (Canvas 2D fallback). |
+| `store.ts` | Zustand store: what to draw, where, and who to tell on selection. |
+| `BubbleArea.tsx` | Placed by a screen to say "the cluster goes here". Measures itself and publishes. |
+| `BubbleStage.tsx` | Mounted once in the root layout. Owns the canvas, the loop and the accessible buttons. |
+
+## Why one persistent stage
+
+The canvas lives in `routes/__root.tsx`, outside any route. Screens only
+describe what they want through `<BubbleArea>`. When phase 4 adds the detail
+screen, the bubble you tap can glide to the middle of the page because it is
+the same body in the same world — nothing is unmounted and recreated.
+
+## Physics
+
+No gravity. Each frame:
+
+1. Free bodies accelerate toward the centre of the area; the held body chases
+   the pointer on a stiffer, more damped spring.
+2. Three passes push overlapping pairs apart, split by mass (r²). A held body
+   counts as very heavy, so it shoves the others without being shoved.
+3. Bodies are clamped inside the area.
+4. Velocity is recomputed from how far each body actually moved
+   (position-based dynamics). Without this step the pull and the overlap
+   correction fight each other and a packed cluster never comes to rest.
+
+Time is measured in frames (`dt` = 1 at 60 fps) and damping is raised to the
+power of `dt`, so a dropped frame removes the same energy as the two it
+replaces. The loop stops as soon as `isSettled` is true and restarts on any
+change or touch, so an idle screen costs nothing.
+
+## The lens
+
+Adapted from Bencho's Glass bubble (MIT). The discs are painted into an
+offscreen 2D canvas that becomes a texture; a single full-screen fragment
+shader then, for each pixel:
+
+- finds the nearest bubble by signed distance (an ellipse stretched along the
+  bubble's velocity, so a flicked bubble elongates),
+- magnifies the middle by 1.12 and, near the rim, samples outward along the
+  edge normal so colour curves into the edge,
+- splits red and blue a hair at the very edge, adds a thin rim light facing
+  up-left, a weaker catch on the far side and a soft specular spot,
+- darkens the ground under each bubble for a contact shadow.
+
+Tuning lives in comments next to each constant in `renderer.ts`.
+
+## Accessibility and fallbacks
+
+- A `<button>` per bubble sits above the canvas and is moved every frame to
+  match its body. It carries the name and amount ("Hogar, 694 €"), keyboard
+  focus and the pointer handlers. A press that moves less than 6 px and lasts
+  under 350 ms is a tap; anything else is a drag.
+- `prefers-reduced-motion`: the world is settled synchronously before the first
+  paint and bubbles do not stretch. Dragging still works because the user
+  starts it.
+- No WebGL: `FlatRenderer` draws the same discs on white circles with a drop
+  shadow. Each renderer gets its own canvas, because a canvas that has handed
+  out a WebGL context can never return a 2D one.

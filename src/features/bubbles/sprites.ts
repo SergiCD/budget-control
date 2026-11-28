@@ -1,0 +1,103 @@
+import type { IconNode } from 'lucide'
+
+export type BubbleVisual = {
+  id: string
+  /** Fill colour of the disc under the glass, any CSS colour. */
+  color: string
+  icon: IconNode
+}
+
+/**
+ * Paints a Lucide icon onto a 2D context inside a 24×24 box. Lucide icons are
+ * made of a handful of SVG primitives, so translating them to Path2D keeps the
+ * drawing synchronous (no image decode) and crisp at any size.
+ */
+export function drawIcon(g: CanvasRenderingContext2D, icon: IconNode, x: number, y: number, size: number, color: string) {
+  g.save()
+  g.translate(x, y)
+  g.scale(size / 24, size / 24)
+  g.strokeStyle = color
+  g.lineWidth = 2.1
+  g.lineCap = 'round'
+  g.lineJoin = 'round'
+  for (const [tag, attrs] of icon) {
+    const a = attrs as Record<string, string | number | undefined>
+    const n = (k: string) => Number(a[k] ?? 0)
+    const p = new Path2D()
+    switch (tag) {
+      case 'path':
+        p.addPath(new Path2D(String(a.d)))
+        break
+      case 'circle':
+        p.arc(n('cx'), n('cy'), n('r'), 0, Math.PI * 2)
+        break
+      case 'ellipse':
+        p.ellipse(n('cx'), n('cy'), n('rx'), n('ry'), 0, 0, Math.PI * 2)
+        break
+      case 'rect':
+        p.roundRect(n('x'), n('y'), n('width'), n('height'), n('rx'))
+        break
+      case 'line':
+        p.moveTo(n('x1'), n('y1'))
+        p.lineTo(n('x2'), n('y2'))
+        break
+      case 'polyline':
+      case 'polygon': {
+        const pts = String(a.points).trim().split(/[\s,]+/).map(Number)
+        pts.forEach((v, i) => i % 2 === 0 && (i === 0 ? p.moveTo(v, pts[i + 1]!) : p.lineTo(v, pts[i + 1]!)))
+        if (tag === 'polygon') p.closePath()
+        break
+      }
+    }
+    g.stroke(p)
+  }
+  g.restore()
+}
+
+/** Mixes a hex colour toward white. `t` = 0 keeps it, 1 is white. */
+export function tint(hex: string, t: number): string {
+  const v = parseInt(hex.replace('#', ''), 16)
+  const c = [v >> 16, (v >> 8) & 255, v & 255].map((x) => Math.round(x + (255 - x) * t))
+  return `rgb(${c.join(',')})`
+}
+
+/**
+ * The disc that sits under each lens: a vivid radial fill with a white glyph.
+ * The lens magnifies it by ~1.12, so 0.72 of the radius reads as ~0.8 on screen
+ * and leaves a clear glass rim around it.
+ */
+export function paintDisc(visual: BubbleVisual, radiusPx: number): HTMLCanvasElement {
+  const disc = radiusPx * 0.72
+  const size = Math.ceil(disc * 2) + 4
+  const c = Object.assign(document.createElement('canvas'), { width: size, height: size })
+  const g = c.getContext('2d')!
+  const m = size / 2
+  const fill = g.createRadialGradient(m - disc * 0.3, m - disc * 0.35, disc * 0.1, m, m, disc)
+  fill.addColorStop(0, tint(visual.color, 0.28))
+  fill.addColorStop(1, visual.color)
+  g.fillStyle = fill
+  g.beginPath()
+  g.arc(m, m, disc, 0, Math.PI * 2)
+  g.fill()
+  const glyph = disc * 0.92
+  drawIcon(g, visual.icon, m - glyph / 2, m - glyph / 2, glyph, '#fff')
+  return c
+}
+
+/** Caches one disc per bubble and redraws it only when its on-screen size changes by a pixel. */
+export class DiscCache {
+  private cache = new Map<string, { r: number; color: string; canvas: HTMLCanvasElement }>()
+
+  get(visual: BubbleVisual, radiusPx: number): HTMLCanvasElement {
+    const r = Math.round(radiusPx)
+    const hit = this.cache.get(visual.id)
+    if (hit && hit.r === r && hit.color === visual.color) return hit.canvas
+    const canvas = paintDisc(visual, r)
+    this.cache.set(visual.id, { r, color: visual.color, canvas })
+    return canvas
+  }
+
+  prune(ids: Set<string>) {
+    for (const id of this.cache.keys()) if (!ids.has(id)) this.cache.delete(id)
+  }
+}
