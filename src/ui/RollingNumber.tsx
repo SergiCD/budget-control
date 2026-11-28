@@ -2,7 +2,11 @@ import { motion, useReducedMotion, useSpring, useTransform } from 'framer-motion
 import { useEffect } from 'react'
 
 type Props = {
-  /** The integer to show. For money, pass cents and a formatter that divides. */
+  /**
+   * The integer whose digits are shown, in the same unit as `format`'s output:
+   * cents for "1443,65 €", whole euros for "450 €". Each digit column counts
+   * this value, so a mismatch shows the wrong digits.
+   */
   value: number
   format: (value: number) => string
   className?: string
