@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createWorld, hitTest, isSettled, settle, step, syncBodies, type World } from './physics'
+import { createWorld, hitTest, isSettled, setFocus, settle, step, syncBodies, type World } from './physics'
 
 const box = { left: 0, top: 0, right: 360, bottom: 480 }
 const specs = [
@@ -109,5 +109,25 @@ describe('bubble physics', () => {
     const food = world.bodies.find((b) => b.id === 'food')!
     expect(hitTest(world, food.x, food.y)?.id).toBe('food')
     expect(hitTest(world, -50, -50)).toBeNull()
+  })
+
+  it('brings a focused bubble to its point, blurs the rest and clears it again', () => {
+    const world = settled()
+    const point = { x: 180, y: 220 }
+    setFocus(world, { id: 'subs', ...point })
+    syncBodies(world, specs.map((s) => (s.id === 'subs' ? { ...s, radius: 100 } : s)))
+    settle(world)
+    const subs = world.bodies.find((b) => b.id === 'subs')!
+    expect(Math.hypot(subs.x - point.x, subs.y - point.y)).toBeLessThan(2)
+    expect(subs.r).toBeCloseTo(100, 0)
+    expect(subs.blur).toBe(0)
+    expect(world.bodies.filter((b) => b.id !== 'subs').every((b) => b.blur === 1)).toBe(true)
+    expect(worstOverlap(world)).toBeLessThan(0.5)
+
+    setFocus(world, null)
+    syncBodies(world, specs)
+    settle(world)
+    expect(world.bodies.every((b) => b.blur === 0)).toBe(true)
+    expect(isSettled(world)).toBe(true)
   })
 })
