@@ -7,8 +7,8 @@ its bubble, and the whole cluster settles under real 2D physics.
 It is a portfolio piece first, but it is built to be used day to day: data
 lives on your device, nothing needs an account, and it will install as a PWA.
 
-> **Status:** phase 1 of 8 — foundations. The data layer, domain logic and
-> design tokens are in place; the bubble scene arrives in phase 2.
+> **Status:** phase 2 of 8 — the bubble scene works on real data with physics
+> and liquid glass. Category detail and the bottom bar come next.
 > See [CHANGELOG.md](CHANGELOG.md).
 
 ## Stack
@@ -48,6 +48,7 @@ never starts empty; `/lab` shows the UI blocks on their own.
 src/domain   pure TypeScript: money, dates, schemas, recurrence, spending
 src/db       Dexie database, migrations and the demo seed
 src/routes   one file per screen (TanStack Router)
+src/features screen building blocks; features/bubbles is the glass scene
 src/ui       shared UI; ui/bencho holds the vendored blocks, untouched
 src/styles   design tokens and global CSS
 design/      art-direction boards and prototypes (static HTML)

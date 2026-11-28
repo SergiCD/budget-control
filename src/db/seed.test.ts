@@ -18,6 +18,12 @@ describe('demo seed', () => {
     expect(totalSpent(seed.expenses, '2026-11')).toBeGreaterThan(0)
   })
 
+  it('records this month\'s subscription charges as linked expenses', () => {
+    const charges = seed.expenses.filter((e) => e.subscriptionId)
+    expect(charges.length).toBeGreaterThan(0)
+    expect(charges.every((e) => e.date <= '2026-11-28' && e.date.startsWith('2026-11'))).toBe(true)
+  })
+
   it('seeds once and can be reset', async () => {
     const db = new BudgetDB(`test-${crypto.randomUUID()}`)
     expect(await seedIfEmpty(db, '2026-11-28')).toBe(true)

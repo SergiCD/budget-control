@@ -1,6 +1,6 @@
 {
   "name": "budget-control",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A mobile-first expense and subscription tracker built around liquid-glass bubbles with physics.",
   "license": "MIT",
@@ -21,6 +21,7 @@
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "framer-motion": "^14.14.0",
+    "lucide": "^1.83.0",
     "lucide-react": "^1.83.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

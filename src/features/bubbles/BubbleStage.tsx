@@ -1,0 +1,174 @@
+import { useEffect, useMemo, useRef } from 'react'
+import { fitRadii } from './layout'
+import { createWorld, isSettled, settle, step, syncBodies, type World } from './physics'
+import { FlatRenderer, LensRenderer, type BubbleRenderer } from './renderer'
+import { useBubbles } from './store'
+
+const TAP_SLOP = 6 // px a pointer may wander and still count as a tap
+const TAP_TIME = 350 // ms
+
+const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * The one canvas that draws every bubble, mounted once in the root layout and
+ * kept alive across routes. Screens describe what to show through <BubbleArea/>.
+ *
+ * Above the canvas sits a layer of real buttons, one per bubble, moved every
+ * frame to match the physics. They give the bubbles keyboard focus, a screen
+ * reader name and pointer handling, without the canvas knowing about any of it.
+ */
+export function BubbleStage() {
+  const items = useBubbles((s) => s.items)
+  const area = useBubbles((s) => s.area)
+  const onSelect = useBubbles((s) => s.onSelect)
+
+  const host = useRef<HTMLDivElement>(null)
+  const buttons = useRef(new Map<string, HTMLButtonElement>())
+  const world = useRef<World>(createWorld({ left: 0, top: 0, right: 0, bottom: 0 }))
+  const renderer = useRef<BubbleRenderer | null>(null)
+  const raf = useRef(0)
+  const still = useRef(false)
+  const press = useRef<{ id: string; x: number; y: number; t: number; moved: boolean } | null>(null)
+
+  const visuals = useMemo(() => new Map(items.map((i) => [i.visual.id, i.visual])), [items])
+  const frame = useRef({ visuals })
+  frame.current.visuals = visuals
+
+  const draw = () => {
+    const w = world.current
+    renderer.current?.render({ bodies: w.bodies, visuals: frame.current.visuals, still: still.current })
+    for (const b of w.bodies) {
+      const el = buttons.current.get(b.id)
+      if (el) el.style.transform = `translate(${b.x - b.r}px, ${b.y - b.r}px)`
+      if (el) el.style.width = el.style.height = `${b.r * 2}px`
+    }
+  }
+
+  // Frames, not milliseconds; the loop parks itself once everything has settled.
+  const run = () => {
+    if (raf.current) return
+    let prev = 0
+    const tick = (t: number) => {
+      const dt = prev ? Math.min(2.5, (t - prev) / 16.67) : 1
+      prev = t
+      step(world.current, dt)
+      draw()
+      raf.current = isSettled(world.current) ? 0 : requestAnimationFrame(tick)
+    }
+    raf.current = requestAnimationFrame(tick)
+  }
+
+  // Renderer: WebGL lens if we can, flat 2D otherwise. Sized to the viewport.
+  // Each renderer gets a fresh canvas: once a canvas has handed out a WebGL
+  // context it can never give a 2D one, and a disposed context stays lost.
+  useEffect(() => {
+    still.current = prefersStill()
+    const make = () => {
+      const c = document.createElement('canvas')
+      c.className = 'h-full w-full'
+      host.current!.append(c)
+      return c
+    }
+    let canvas = make()
+    try {
+      renderer.current = new LensRenderer(canvas)
+    } catch {
+      canvas.remove()
+      canvas = make()
+      renderer.current = new FlatRenderer(canvas)
+    }
+    const resize = () => {
+      renderer.current?.resize(window.innerWidth, window.innerHeight, Math.min(2, window.devicePixelRatio || 1))
+      draw()
+    }
+    resize()
+    window.addEventListener('resize', resize)
+    return () => {
+      window.removeEventListener('resize', resize)
+      cancelAnimationFrame(raf.current)
+      raf.current = 0
+      renderer.current?.dispose()
+      renderer.current = null
+      canvas.remove()
+    }
+    // Runs once: draw() only reads refs, so it never goes stale.
+  }, [])
+
+  // Data or space changed: resize bodies to fit, then let physics sort it out.
+  useEffect(() => {
+    const w = world.current
+    if (!area) {
+      w.bodies = []
+      draw()
+      return
+    }
+    w.bounds = area
+    const radii = fitRadii(
+      items.map((i) => ({ id: i.visual.id, amount: i.amount })),
+      area.right - area.left,
+      area.bottom - area.top,
+    )
+    syncBodies(
+      w,
+      items.filter((i) => radii.has(i.visual.id)).map((i) => ({ id: i.visual.id, radius: radii.get(i.visual.id)! })),
+    )
+    if (still.current) {
+      settle(w)
+      draw()
+    } else run()
+  }, [items, area])
+
+  const local = (e: React.PointerEvent) => ({ x: e.clientX, y: e.clientY })
+
+  return (
+    <>
+      <div ref={host} aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10" />
+      <ul className="pointer-events-none fixed inset-0 z-20 m-0 list-none p-0" aria-label="Gasto por categoría">
+        {items.map((item) => (
+          <li key={item.visual.id}>
+            <button
+              type="button"
+              ref={(el) => {
+                if (el) buttons.current.set(item.visual.id, el)
+                else buttons.current.delete(item.visual.id)
+              }}
+              aria-label={item.label}
+              title={item.label}
+              className="pointer-events-auto absolute left-0 top-0 touch-none rounded-full outline-offset-4 will-change-transform"
+              onPointerDown={(e) => {
+                const p = local(e)
+                e.currentTarget.setPointerCapture(e.pointerId)
+                press.current = { id: item.visual.id, ...p, t: performance.now(), moved: false }
+                world.current.grab = { id: item.visual.id, ...p }
+                run()
+              }}
+              onPointerMove={(e) => {
+                const pr = press.current
+                const grab = world.current.grab
+                if (!pr || !grab) return
+                const p = local(e)
+                if (Math.hypot(p.x - pr.x, p.y - pr.y) > TAP_SLOP) pr.moved = true
+                grab.x = p.x
+                grab.y = p.y
+              }}
+              onPointerUp={() => {
+                const pr = press.current
+                world.current.grab = null
+                press.current = null
+                run()
+                if (pr && !pr.moved && performance.now() - pr.t < TAP_TIME) onSelect?.(pr.id)
+              }}
+              onPointerCancel={() => {
+                world.current.grab = null
+                press.current = null
+                run()
+              }}
+              // Keyboard activation (Enter / Space) arrives as a click with no pointer press.
+              onClick={(e) => e.detail === 0 && onSelect?.(item.visual.id)}
+            />
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}

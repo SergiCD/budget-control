@@ -1,4 +1,4 @@
-import { addDays, addMonths, monthOf, todayISO, type ISODate } from '@/domain'
+import { addDays, addMonths, monthOf, parseISODate, shiftCharge, todayISO, type ISODate } from '@/domain'
 import type { Category, Expense, Subscription } from '@/domain'
 import type { BudgetDB } from './database'
 
@@ -63,6 +63,15 @@ export function buildSeed(today: ISODate = todayISO()) {
     sub({ id: 'youtube', name: 'YouTube Premium', brand: 'youtube', amountCents: 1399, cadence: 'monthly', startedAt: '2023-09-01', nextChargeAt: addDays(today, 15) }),
     sub({ id: 'gym', name: 'Gimnasio', amountCents: 39900, cadence: 'yearly', startedAt: '2025-01-10', nextChargeAt: '2027-01-10', categoryId: 'health' }),
   ]
+
+  // Charges already taken this month are real expenses, linked to their subscription.
+  for (const s of subscriptions) {
+    if (s.status !== 'active') continue
+    const last = shiftCharge(s.nextChargeAt, s.cadence, parseISODate(s.startedAt).d, -1)
+    if (monthOf(last) === month && last <= today) {
+      expenses.push({ id: `charge-${s.id}-${last}`, date: last, categoryId: s.categoryId, amountCents: s.amountCents, merchant: s.name, subscriptionId: s.id })
+    }
+  }
 
   return { categories, expenses, subscriptions }
 }
