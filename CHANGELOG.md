@@ -21,12 +21,17 @@ All notable changes to this project are documented here. The format follows
   (Cancelando… → Cancelada), then undo, or reactivate one already cancelled.
   A cancelled paid plan keeps working until the day before its next charge.
 - Movimientos can be filtered by category (`?categoria=`).
+- Tapping anywhere around the focused bubble (including its figure) goes back,
+  like the back arrow and Escape.
 
 ### Fixed
 - A held or focused bubble could be pushed by a large one: its "immovable" mass
   was smaller than a big bubble's r².
 - A paint error could freeze the scene for good; the loop now recovers, and
   nothing is painted below one pixel.
+- The ring's figure no longer overlaps the ring: its nearest edge sits 14 px
+  outside the band at any angle, and the focused bubble is sized so the figure
+  stays on screen on a 390 px phone.
 
 ## [0.3.0] — 2026-11-28 · Phase 3: home screen
 

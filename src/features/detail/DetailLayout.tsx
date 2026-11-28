@@ -1,11 +1,12 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronLeft } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { BubbleArea, type BubbleItem } from '@/features/bubbles'
 import { ProgressRing } from '@/ui/ProgressRing'
 
 type Props = {
-  back: { vista: 'categorias' | 'suscripciones' }
+  /** Which home view to return to. */
+  backTo: 'categorias' | 'suscripciones'
   eyebrow: string
   title: string
   sentence: ReactNode
@@ -20,24 +21,25 @@ type Props = {
  * the middle with its ring, and up to two actions at the thumb's reach.
  * The bubble is not drawn here — the persistent stage brings it forward.
  */
-export function DetailLayout({ back, eyebrow, title, sentence, items, focusId, ring, actions }: Props) {
+export function DetailLayout({ backTo, eyebrow, title, sentence, items, focusId, ring, actions }: Props) {
   const navigate = useNavigate()
   const heading = useRef<HTMLHeadingElement>(null)
+  const goBack = useCallback(() => navigate({ to: '/', search: { vista: backTo } }), [navigate, backTo])
 
   // Move focus to the new screen's title so screen readers announce it, and let Escape go back.
   useEffect(() => heading.current?.focus(), [])
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && navigate({ to: '/', search: back })
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && goBack()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [navigate, back])
+  }, [goBack])
 
   return (
     <main className="mx-auto flex h-dvh max-w-[480px] flex-col px-[22px] pb-[max(24px,env(safe-area-inset-bottom))] pt-[max(20px,env(safe-area-inset-top))]">
       <header className="relative z-10">
         <Link
           to="/"
-          search={back}
+          search={{ vista: backTo }}
           aria-label="Volver"
           className="glass grid size-9 place-items-center rounded-full text-ink transition-transform duration-200 ease-spring hover:-translate-y-px active:scale-95"
         >
@@ -57,6 +59,8 @@ export function DetailLayout({ back, eyebrow, title, sentence, items, focusId, r
         label={title}
         focusId={focusId}
         className="my-2 min-h-0 flex-1"
+        // Tapping around the bubble closes the detail, like the back arrow.
+        onBackgroundTap={goBack}
         overlay={ring ? ({ radius }) => <ProgressRing radius={radius} value={ring.value} label={ring.label} /> : undefined}
       />
 

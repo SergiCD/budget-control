@@ -39,7 +39,7 @@ function CategoryDetail() {
 
   return (
     <DetailLayout
-      back={{ vista: 'categorias' }}
+      backTo="categorias"
       eyebrow={p.ratio === null ? 'Sin presupuesto' : `Presupuesto de ${monthName.format(new Date())} · ${formatEUR(p.budgetCents, { whole: true })}`}
       title={category.name}
       sentence={sentence}

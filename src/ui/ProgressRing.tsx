@@ -12,6 +12,8 @@ type Props = {
 const GAP = 16 // between the bubble's edge and the ring
 const STROKE = 5
 const SEGMENTS = 36 // the track is a dashed ring, as in the reference
+const TRACK = STROKE + 4 // the white glass band under the arc
+const LABEL_GAP = 14 // from the band's outer edge to the label; diagonals bring a corner ~4 px closer
 
 /**
  * The ring around a focused bubble: a segmented glass track with a red arc that
@@ -24,10 +26,16 @@ export function ProgressRing({ radius, value, label }: Props) {
   const c = size / 2
   const circumference = 2 * Math.PI * r
   const shown = Math.max(0, Math.min(1, value))
-  // Where the arc ends, for the label: clockwise from the top.
+  // Where the arc ends, for the label: clockwise from the top. The anchor sits
+  // just outside the ring, and the label is shifted away from the centre by half
+  // its own size along the same direction, so its nearest edge — not its middle —
+  // touches the anchor. That keeps it clear of the ring at any angle.
   const angle = -Math.PI / 2 + shown * 2 * Math.PI
-  const lx = c + Math.cos(angle) * (r + 30)
-  const ly = c + Math.sin(angle) * (r + 30)
+  const cos = Math.cos(angle)
+  const sin = Math.sin(angle)
+  const lx = c + cos * (r + TRACK / 2 + LABEL_GAP)
+  const ly = c + sin * (r + TRACK / 2 + LABEL_GAP)
+  const shift = `translate(${-50 + cos * 50}%, ${-50 + sin * 50}%)`
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
@@ -38,7 +46,7 @@ export function ProgressRing({ radius, value, label }: Props) {
           r={r}
           fill="none"
           stroke="rgb(255 255 255 / 0.75)"
-          strokeWidth={STROKE + 4}
+          strokeWidth={TRACK}
           style={{ filter: 'drop-shadow(0 1px 2px rgb(20 23 26 / 0.12))' }}
         />
         <circle
@@ -65,8 +73,8 @@ export function ProgressRing({ radius, value, label }: Props) {
         />
       </svg>
       <motion.span
-        className="tabular absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[18px] font-medium text-ink"
-        style={{ left: lx, top: ly }}
+        className="tabular absolute whitespace-nowrap text-[18px] font-medium text-ink"
+        style={{ left: lx, top: ly, transform: shift }}
         initial={{ opacity: still ? 1 : 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: still ? 0 : 0.6 }}

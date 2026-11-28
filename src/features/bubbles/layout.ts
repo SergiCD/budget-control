@@ -30,7 +30,11 @@ export function fitRadii(items: readonly Sized[], width: number, height: number,
   return radii
 }
 
-/** Size of a bubble brought into focus: a third of the short side, never huge on a desktop. */
+/**
+ * Size of a bubble brought into focus. It has to leave room around it for the
+ * progress ring (~20 px) and the ring's figure (~70 px at nine o'clock), so on
+ * a 390 px phone it stays near 90 px; it never grows past 120 px on a desktop.
+ */
 export function focusRadius(width: number, height: number): number {
-  return Math.min(120, Math.min(width, height) * 0.32)
+  return Math.min(120, Math.min(width, height) * 0.27)
 }

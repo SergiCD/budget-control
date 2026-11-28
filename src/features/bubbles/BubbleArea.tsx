@@ -11,6 +11,12 @@ type Props = {
   focusId?: string | null
   /** Decoration drawn over the focused bubble (a progress ring), given its radius in px. */
   overlay?: (focus: { radius: number }) => ReactNode
+  /**
+   * Called when the empty part of the area is tapped. Bubbles sit on a layer
+   * above this element, so a tap on a bubble never reaches it; the overlay
+   * ignores pointer events, so a tap on the ring or its figure does.
+   */
+  onBackgroundTap?: () => void
   className?: string
 }
 
@@ -21,7 +27,7 @@ const noop = () => {}
  * box and hands it, with the items, to the persistent <BubbleStage/> in the root
  * layout, which does the drawing.
  */
-export function BubbleArea({ items, label, onSelect = noop, focusId = null, overlay, className }: Props) {
+export function BubbleArea({ items, label, onSelect = noop, focusId = null, overlay, onBackgroundTap, className }: Props) {
   const owner = useId()
   const ref = useRef<HTMLDivElement>(null)
   const show = useBubbles((s) => s.show)
@@ -56,7 +62,8 @@ export function BubbleArea({ items, label, onSelect = noop, focusId = null, over
   useEffect(() => () => hide(owner), [hide, owner])
 
   return (
-    <div ref={ref} className={`relative ${className ?? ''}`} aria-hidden="true">
+    // Not focusable on purpose: the same action is on the back button and Escape.
+    <div ref={ref} className={`relative ${className ?? ''}`} aria-hidden="true" onClick={onBackgroundTap}>
       {overlay && focusId && size.width > 0 && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
           {overlay({ radius: focusRadius(size.width, size.height) })}

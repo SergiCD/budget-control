@@ -54,7 +54,7 @@ function SubscriptionDetail() {
 
   return (
     <DetailLayout
-      back={{ vista: 'suscripciones' }}
+      backTo="suscripciones"
       eyebrow={eyebrow}
       title={sub.name}
       sentence={sentence}
