@@ -5,7 +5,7 @@ import { BudgetEditor } from '@/features/detail/BudgetEditor'
 import { DetailLayout } from '@/features/detail/DetailLayout'
 import { NotFound } from '@/features/detail/NotFound'
 import { categoriesView } from '@/features/home/views'
-import { useMonthData } from '@/features/home/useMonthData'
+import { useMonthData } from '@/hooks/useMonthData'
 
 export const Route = createFileRoute('/categorias/$id')({
   component: CategoryDetail,

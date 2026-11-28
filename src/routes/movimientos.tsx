@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { useMemo } from 'react'
 import { z } from 'zod'
 import { formatEUR, monthOf, parseISODate } from '@/domain'
-import { useMonthData } from '@/features/home/useMonthData'
+import { useMonthData } from '@/hooks/useMonthData'
 import { CATEGORY_COLORS } from '@/ui/categories'
 
 const searchSchema = z.object({ categoria: z.string().optional().catch(undefined) })

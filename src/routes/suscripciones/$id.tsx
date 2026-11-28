@@ -5,7 +5,7 @@ import { formatEUR, monthlyEquivalent, relativeDay, subscriptionsMonthlyTotal, t
 import { DetailLayout } from '@/features/detail/DetailLayout'
 import { NotFound } from '@/features/detail/NotFound'
 import { subscriptionsView } from '@/features/home/views'
-import { useMonthData } from '@/features/home/useMonthData'
+import { useMonthData } from '@/hooks/useMonthData'
 import { StatefulButton, type ActionState } from '@/ui/StatefulButton'
 
 export const Route = createFileRoute('/suscripciones/$id')({

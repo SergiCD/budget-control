@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { addDays, chargesBetween, formatEUR, relativeDay } from '@/domain'
-import { useMonthData } from '@/features/home/useMonthData'
+import { useMonthData } from '@/hooks/useMonthData'
 import { brand } from '@/ui/brands'
 
 export const Route = createFileRoute('/calendario')({

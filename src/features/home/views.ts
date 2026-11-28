@@ -10,7 +10,7 @@ import {
 import type { BubbleItem } from '@/features/bubbles'
 import { brand } from '@/ui/brands'
 import { CATEGORY_COLORS, categoryIcon } from '@/ui/categories'
-import type { MonthData } from './useMonthData'
+import type { MonthData } from '@/hooks/useMonthData'
 
 export const VIEWS = [
   { value: 'categorias', label: 'Categorías' },
