@@ -13,3 +13,4 @@ design/ref/
 
 # Local agent and editor settings
 .claude/
+*.tsbuildinfo
