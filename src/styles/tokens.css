@@ -1,0 +1,47 @@
+/*
+ * Design tokens. Every colour, radius and shadow in the app comes from here.
+ * Tailwind v4 reads the @theme block and exposes each token as a utility
+ * (bg-ground, text-ink, rounded-pill, shadow-glass…).
+ */
+@theme {
+  /* Neutrals: the interface stays ~95% neutral so the categories carry the colour. */
+  --color-ground: #e9eef2;
+  --color-ground-deep: #dce3ea;
+  --color-surface: #ffffff;
+  --color-ink: #14171a;
+  --color-ink-2: #3a4148;
+  --color-muted: #5c656f;
+  --color-hair: rgb(20 23 26 / 0.1);
+
+  /* The one accent: budget rings, over-budget states, the "savings available" dot. */
+  --color-accent: #e5483b;
+
+  /* Category hues. Full chroma: they sit under the glass and need to survive it. */
+  --color-cat-home: #2e6bff;
+  --color-cat-food: #ff6b1a;
+  --color-cat-fun: #ff2e63;
+  --color-cat-move: #00b894;
+  --color-cat-subs: #00a8e8;
+  --color-cat-shop: #ffb300;
+  --color-cat-health: #7bc71f;
+  --color-cat-other: #8a94a6;
+
+  --font-sans: "Host Grotesk", -apple-system, "SF Pro Text", system-ui, sans-serif;
+
+  --text-label: 13px;
+  --text-body: 16px;
+  --text-title: 26px;
+  --text-total: 40px;
+
+  --radius-control: 14px;
+  --radius-card: 22px;
+  --radius-sheet: 28px;
+  --radius-pill: 999px;
+
+  --shadow-glass:
+    inset 0 0 0 1px rgb(255 255 255 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 1px 2px rgb(20 23 26 / 0.05), 0 12px 30px -12px rgb(20 23 26 / 0.22);
+
+  /* UI spring: matches motion's { stiffness: 380, damping: 32 } closely enough for CSS transitions. */
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
