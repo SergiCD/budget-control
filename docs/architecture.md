@@ -47,12 +47,11 @@ with row-level security, using the same Zod schemas at the boundary.
 
 ## The bubble scene
 
-Planned for phase 2 and documented in `bubble-scene.md` once it exists. The
-short version: one WebGL canvas behind the DOM, a 2D signed-distance lens
-shader for the glass (after Bencho's Glass bubble), and 2D rigid-body physics.
-The canvas stays mounted across routes so a bubble can travel from the cluster
-into a detail screen without being torn down. See
-[ADR 0003](decisions/0003-liquid-glass-2d.md).
+One canvas, mounted in the root layout and kept alive across routes, draws
+every bubble with a 2D liquid-glass shader; screens describe what to show with
+`<BubbleArea>`. Details in [bubble-scene.md](bubble-scene.md), choices in
+[ADR 0003](decisions/0003-liquid-glass-2d.md) and
+[ADR 0005](decisions/0005-own-2d-physics.md).
 
 ## Type checking
 
