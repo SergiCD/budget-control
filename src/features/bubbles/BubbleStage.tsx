@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { BubbleVisual } from './sprites'
-import { fitRadii } from './layout'
-import { createWorld, isSettled, settle, step, syncBodies, type World } from './physics'
+import { fitRadii, focusRadius } from './layout'
+import { centreOf, createWorld, isSettled, setFocus, settle, step, syncBodies, type World } from './physics'
 import { FlatRenderer, LensRenderer, type BubbleRenderer } from './renderer'
 import { useBubbles } from './store'
 
@@ -19,9 +19,11 @@ const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)')
  * reader name and pointer handling, without the canvas knowing about any of it.
  */
 export function BubbleStage() {
-  const items = useBubbles((s) => s.items)
-  const area = useBubbles((s) => s.area)
-  const onSelect = useBubbles((s) => s.onSelect)
+  const scene = useBubbles((s) => s.scene)
+  const items = useMemo(() => scene?.items ?? [], [scene])
+  const area = scene?.area ?? null
+  const onSelect = scene?.onSelect
+  const focusId = scene?.focusId ?? null
 
   const host = useRef<HTMLDivElement>(null)
   const buttons = useRef(new Map<string, HTMLButtonElement>())
@@ -61,8 +63,15 @@ export function BubbleStage() {
     const tick = (t: number) => {
       const dt = prev ? Math.min(2.5, (t - prev) / 16.67) : 1
       prev = t
-      step(world.current, dt)
-      draw()
+      try {
+        step(world.current, dt)
+        draw()
+      } catch (err) {
+        // A bad frame must not wedge the loop: without this, raf keeps a stale id
+        // and run() refuses to restart, so the scene freezes for good.
+        raf.current = 0
+        throw err
+      }
       raf.current = isSettled(world.current) ? 0 : requestAnimationFrame(tick)
     }
     raf.current = requestAnimationFrame(tick)
@@ -104,20 +113,26 @@ export function BubbleStage() {
     // Runs once: draw() only reads refs, so it never goes stale.
   }, [])
 
-  // Data or space changed: resize bodies to fit, then let physics sort it out.
+  // Data, space or focus changed: resize bodies to fit, then let physics sort it out.
   useEffect(() => {
     const w = world.current
     if (!area) {
-      w.bodies = []
-      draw()
+      setFocus(w, null)
+      syncBodies(w, [])
+      run()
       return
     }
     w.bounds = area
+    const width = area.right - area.left
+    const height = area.bottom - area.top
     const radii = fitRadii(
       items.map((i) => ({ id: i.visual.id, amount: i.amount })),
-      area.right - area.left,
-      area.bottom - area.top,
+      width,
+      height,
     )
+    const focused = focusId && radii.has(focusId) ? focusId : null
+    if (focused) radii.set(focused, focusRadius(width, height))
+    setFocus(w, focused ? { id: focused, ...centreOf(area) } : null)
     syncBodies(
       w,
       items.filter((i) => radii.has(i.visual.id)).map((i) => ({ id: i.visual.id, radius: radii.get(i.visual.id)! })),
@@ -126,16 +141,20 @@ export function BubbleStage() {
       settle(w)
       draw()
     } else run()
-  }, [items, area])
+  }, [items, area?.left, area?.top, area?.right, area?.bottom, focusId])
 
   const local = (e: React.PointerEvent) => ({ x: e.clientX, y: e.clientY })
 
   return (
     <>
       <div ref={host} aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10" />
-      <ul className="pointer-events-none fixed inset-0 z-20 m-0 list-none p-0" aria-label="Gasto por categoría">
-        {items.map((item) => (
-          <li key={item.visual.id}>
+      <ul className="pointer-events-none fixed inset-0 z-20 m-0 list-none p-0" aria-label={scene?.label ?? "Burbujas"}>
+        {items.map((item) => {
+          const id = item.visual.id
+          // On a detail screen the others are scenery, and the focused one is already open.
+          if (focusId && id !== focusId) return null
+          return (
+          <li key={id}>
             <button
               type="button"
               ref={(el) => {
@@ -166,7 +185,7 @@ export function BubbleStage() {
                 world.current.grab = null
                 press.current = null
                 run()
-                if (pr && !pr.moved && performance.now() - pr.t < TAP_TIME) onSelect?.(pr.id)
+                if (pr && !pr.moved && performance.now() - pr.t < TAP_TIME && pr.id !== focusId) onSelect?.(pr.id)
               }}
               onPointerCancel={() => {
                 world.current.grab = null
@@ -174,10 +193,11 @@ export function BubbleStage() {
                 run()
               }}
               // Keyboard activation (Enter / Space) arrives as a click with no pointer press.
-              onClick={(e) => e.detail === 0 && onSelect?.(item.visual.id)}
+              onClick={(e) => e.detail === 0 && id !== focusId && onSelect?.(id)}
             />
           </li>
-        ))}
+          )
+        })}
       </ul>
     </>
   )

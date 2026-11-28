@@ -51,12 +51,23 @@ class Scene {
   paint({ bodies, visuals }: Frame) {
     const { g, dpr } = this
     g.drawImage(this.ground, 0, 0)
+    // Blurred bubbles first, so a clear one passing over them refracts them.
     for (const b of bodies) {
       const v = visuals.get(b.id)
-      if (!v) continue
+      // Bodies grow in from radius 0; below a pixel there is nothing to paint.
+      if (!v || b.blur <= 0 || b.r * dpr < 1) continue
+      const blob = this.discs.blob(v, b.r * dpr)
+      g.globalAlpha = b.blur
+      g.drawImage(blob, b.x * dpr - blob.width / 2, b.y * dpr - blob.height / 2)
+    }
+    for (const b of bodies) {
+      const v = visuals.get(b.id)
+      if (!v || b.blur >= 1 || b.r * dpr < 1) continue
       const disc = this.discs.get(v, b.r * dpr)
+      g.globalAlpha = 1 - b.blur
       g.drawImage(disc, b.x * dpr - disc.width / 2, b.y * dpr - disc.height / 2)
     }
+    g.globalAlpha = 1
     this.discs.prune(new Set(bodies.map((b) => b.id)))
   }
 }
@@ -79,6 +90,7 @@ uniform vec2 res;
 uniform int count;
 uniform vec4 bubbles[${MAX_BUBBLES}]; // x, y, radius, stretch — device px
 uniform vec2 heading[${MAX_BUBBLES}]; // unit direction of travel
+uniform float glass[${MAX_BUBBLES}];  // 1 = full lens, 0 = no glass at all (a blurred background bubble)
 varying vec2 vUv;
 
 vec4 read(vec2 p) { return texture2D(tex, clamp(p / res, 0., 1.)); }
@@ -93,15 +105,16 @@ float body(vec2 p, vec4 b, vec2 d) {
 
 void main() {
   vec2 p = vUv * res;
-  float d = 1e5, shadow = 0.;
+  float d = 1e5, shadow = 0., ng = 0.;
   vec4 nb = vec4(0.); vec2 nd = vec2(1., 0.);
   for (int i = 0; i < ${MAX_BUBBLES}; i++) {
     if (i >= count) break;
+    if (glass[i] <= 0.) continue;
     float di = body(p, bubbles[i], heading[i]);
-    if (di < d) { d = di; nb = bubbles[i]; nd = heading[i]; }
+    if (di < d) { d = di; nb = bubbles[i]; nd = heading[i]; ng = glass[i]; }
     // Contact shadow: soft, a little below, wider for bigger bubbles.
     float ds = body(p - vec2(0., bubbles[i].z * .16), bubbles[i], heading[i]);
-    shadow = max(shadow, (1. - smoothstep(-bubbles[i].z * .25, bubbles[i].z * .38, ds)) * .2);
+    shadow = max(shadow, (1. - smoothstep(-bubbles[i].z * .25, bubbles[i].z * .38, ds)) * .2 * glass[i]);
   }
 
   vec4 col = read(p);
@@ -126,7 +139,7 @@ void main() {
     float lit = max(dot(n, L), 0.), far = max(dot(n, -L), 0.);
     float spec = pow(max(0., 1. - length((p - nb.xy) / nb.z - vec2(-.38, -.42)) / .32), 2.) * .55;
     g.rgb += rim * (.2 + .8 * lit) + rim * far * .28 + edge * .05 + spec;
-    col = mix(col, clamp(g, 0., 1.), 1. - smoothstep(-.6, .6, d));
+    col = mix(col, clamp(g, 0., 1.), (1. - smoothstep(-.6, .6, d)) * ng);
   }
   gl_FragColor = vec4(col.rgb, 1.);
 }`
@@ -136,8 +149,12 @@ export class LensRenderer implements BubbleRenderer {
   private program: WebGLProgram
   private texture: WebGLTexture
   private scene = new Scene()
-  private uniforms: Record<'res' | 'count' | 'bubbles' | 'heading', WebGLUniformLocation | null>
-  private packed = { bubbles: new Float32Array(MAX_BUBBLES * 4), heading: new Float32Array(MAX_BUBBLES * 2) }
+  private uniforms: Record<'res' | 'count' | 'bubbles' | 'heading' | 'glass', WebGLUniformLocation | null>
+  private packed = {
+    bubbles: new Float32Array(MAX_BUBBLES * 4),
+    heading: new Float32Array(MAX_BUBBLES * 2),
+    glass: new Float32Array(MAX_BUBBLES),
+  }
 
   /** Throws if WebGL is unavailable or the shader fails, so the caller can fall back. */
   constructor(private canvas: HTMLCanvasElement) {
@@ -158,7 +175,7 @@ export class LensRenderer implements BubbleRenderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     const u = (name: string) => gl.getUniformLocation(this.program, name)
-    this.uniforms = { res: u('res'), count: u('count'), bubbles: u('bubbles'), heading: u('heading') }
+    this.uniforms = { res: u('res'), count: u('count'), bubbles: u('bubbles'), heading: u('heading'), glass: u('glass') }
   }
 
   resize(width: number, height: number, dpr: number) {
@@ -180,12 +197,14 @@ export class LensRenderer implements BubbleRenderer {
       const stretch = frame.still ? 0 : Math.min(0.16, speed * 0.014)
       packed.bubbles.set([b.x * scene.dpr, b.y * scene.dpr, b.r * scene.dpr, stretch], i * 4)
       packed.heading.set(speed > 0.01 ? [b.vx / speed, b.vy / speed] : [1, 0], i * 2)
+      packed.glass[i] = 1 - b.blur
     })
     gl.viewport(0, 0, this.canvas.width, this.canvas.height)
     gl.uniform2f(uniforms.res, this.canvas.width, this.canvas.height)
     gl.uniform1i(uniforms.count, bodies.length)
     gl.uniform4fv(uniforms.bubbles, packed.bubbles)
     gl.uniform2fv(uniforms.heading, packed.heading)
+    gl.uniform1fv(uniforms.glass, packed.glass)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
 
@@ -215,8 +234,15 @@ export class FlatRenderer implements BubbleRenderer {
     g.drawImage(scene.groundCanvas, 0, 0)
     for (const b of bodies) {
       const v = visuals.get(b.id)
-      if (!v) continue
+      if (!v || b.r * dpr < 1) continue
       const [x, y, r] = [b.x * dpr, b.y * dpr, b.r * dpr]
+      if (b.blur > 0) {
+        const blob = scene.discs.blob(v, r)
+        g.globalAlpha = b.blur
+        g.drawImage(blob, x - blob.width / 2, y - blob.height / 2)
+      }
+      if (b.blur >= 1) continue
+      g.globalAlpha = 1 - b.blur
       g.save()
       g.shadowColor = 'rgba(20,23,26,.18)'
       g.shadowBlur = r * 0.5
@@ -229,6 +255,7 @@ export class FlatRenderer implements BubbleRenderer {
       const disc = scene.discs.get(v, r)
       g.drawImage(disc, x - disc.width / 2, y - disc.height / 2)
     }
+    g.globalAlpha = 1
   }
 
   dispose() {}

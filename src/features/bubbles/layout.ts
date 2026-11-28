@@ -29,3 +29,8 @@ export function fitRadii(items: readonly Sized[], width: number, height: number,
   positive.forEach((item, i) => radii.set(item.id, Math.max(MIN_RADIUS, roots[i]! * scale)))
   return radii
 }
+
+/** Size of a bubble brought into focus: a third of the short side, never huge on a desktop. */
+export function focusRadius(width: number, height: number): number {
+  return Math.min(120, Math.min(width, height) * 0.32)
+}

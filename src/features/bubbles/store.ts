@@ -10,20 +10,30 @@ export type BubbleItem = {
   label: string
 }
 
-type BubbleState = {
+export type Scene = {
+  /** Which <BubbleArea> published this, so a screen that is leaving cannot clear its successor. */
+  owner: string
   items: BubbleItem[]
-  /** Where the cluster may live, in viewport pixels. Null when no screen shows bubbles. */
-  area: Rect | null
-  onSelect: ((id: string) => void) | null
-  show: (items: BubbleItem[], area: Rect, onSelect: (id: string) => void) => void
-  hide: () => void
+  /** Where the cluster may live, in viewport pixels. */
+  area: Rect
+  onSelect: (id: string) => void
+  /** The bubble brought forward on a detail screen, if any. */
+  focusId: string | null
+  /** Accessible name for the list of bubbles, e.g. "Gasto por categoría". */
+  label: string
 }
 
-/** The bridge between screens (which know the data) and the one persistent scene (which draws it). */
+type BubbleState = {
+  scene: Scene | null
+  show: (scene: Scene) => void
+  hide: (owner: string) => void
+}
+
+/** The bridge between screens (which know the data) and the one persistent stage (which draws it). */
 export const useBubbles = create<BubbleState>((set) => ({
-  items: [],
-  area: null,
-  onSelect: null,
-  show: (items, area, onSelect) => set({ items, area, onSelect }),
-  hide: () => set({ items: [], area: null, onSelect: null }),
+  scene: null,
+  show: (scene) => set({ scene }),
+  // Navigating from one screen to another mounts the new area before the old
+  // one's cleanup runs, so only the current owner may clear the scene.
+  hide: (owner) => set((s) => (s.scene?.owner === owner ? { scene: null } : s)),
 }))
