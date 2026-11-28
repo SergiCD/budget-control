@@ -32,7 +32,7 @@ type HeadlineInput = {
 export function headline({ today, categories, spent, subscriptions }: HeadlineInput): string {
   const trial = subscriptions
     .filter((s) => s.status === 'trial' && s.trialEndsAt && daysBetween(today, s.trialEndsAt) >= 0 && daysBetween(today, s.trialEndsAt) <= 7)
-    .sort((a, b) => a.trialEndsAt!.localeCompare(b.trialEndsAt!))[0]
+    .toSorted((a, b) => a.trialEndsAt!.localeCompare(b.trialEndsAt!))[0]
   if (trial) {
     return `La prueba de ${trial.name} acaba ${relativeDay(today, trial.trialEndsAt!)}; después, ${formatEUR(trial.amountCents)} al mes.`
   }
@@ -40,14 +40,14 @@ export function headline({ today, categories, spent, subscriptions }: HeadlineIn
   const over = categories
     .map((c) => ({ c, p: budgetProgress(c, spent.get(c.id) ?? 0) }))
     .filter(({ p }) => p.over)
-    .sort((a, b) => b.p.spentCents - b.p.budgetCents - (a.p.spentCents - a.p.budgetCents))[0]
+    .toSorted((a, b) => b.p.spentCents - b.p.budgetCents - (a.p.spentCents - a.p.budgetCents))[0]
   if (over) {
     return `${over.c.name} se ha pasado ${formatEUR(over.p.spentCents - over.p.budgetCents, { whole: true })} del presupuesto.`
   }
 
   const renewal = subscriptions
     .filter((s) => s.status === 'active' && daysBetween(today, s.nextChargeAt) >= 0 && daysBetween(today, s.nextChargeAt) <= 3)
-    .sort((a, b) => a.nextChargeAt.localeCompare(b.nextChargeAt))[0]
+    .toSorted((a, b) => a.nextChargeAt.localeCompare(b.nextChargeAt))[0]
   if (renewal) {
     return `${renewal.name} se renueva ${relativeDay(today, renewal.nextChargeAt)}: ${formatEUR(renewal.amountCents)}.`
   }

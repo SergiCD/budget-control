@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { BubbleVisual } from './sprites'
 import { fitRadii, focusRadius } from './layout'
 import { centreOf, createWorld, isSettled, setFocus, settle, step, syncBodies, type World } from './physics'
@@ -9,6 +9,7 @@ const TAP_SLOP = 6 // px a pointer may wander and still count as a tap
 const TAP_TIME = 350 // ms
 
 const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const pointer = (e: React.PointerEvent) => ({ x: e.clientX, y: e.clientY })
 
 /**
  * The one canvas that draws every bubble, mounted once in the root layout and
@@ -35,9 +36,11 @@ export function BubbleStage() {
 
   // Visuals outlive their items: a bubble that leaves the screen keeps its disc
   // while it shrinks away. Entries are dropped once the body is gone.
+  // Updated in a layout effect, so it is in place before the data effect below
+  // syncs the bodies and before the next frame paints.
   const visuals = useRef(new Map<string, BubbleVisual>())
   const current = useRef(new Set<string>())
-  useMemo(() => {
+  useLayoutEffect(() => {
     current.current = new Set(items.map((i) => i.visual.id))
     for (const i of items) visuals.current.set(i.visual.id, i.visual)
   }, [items])
@@ -110,7 +113,9 @@ export function BubbleStage() {
       renderer.current = null
       canvas.remove()
     }
-    // Runs once: draw() only reads refs, so it never goes stale.
+    // Mount once: draw() only reads refs, so this closure never goes stale, and
+    // recreating the renderer on every render would throw away the GL context.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [])
 
   // Data, space or focus changed: resize bodies to fit, then let physics sort it out.
@@ -141,9 +146,9 @@ export function BubbleStage() {
       settle(w)
       draw()
     } else run()
-  }, [items, area?.left, area?.top, area?.right, area?.bottom, focusId])
-
-  const local = (e: React.PointerEvent) => ({ x: e.clientX, y: e.clientY })
+    // run() and draw() only touch refs; the inputs that matter are listed.
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [items, area, focusId])
 
   return (
     <>
@@ -165,7 +170,7 @@ export function BubbleStage() {
               title={item.label}
               className="pointer-events-auto absolute left-0 top-0 touch-none rounded-full outline-offset-4 will-change-transform"
               onPointerDown={(e) => {
-                const p = local(e)
+                const p = pointer(e)
                 e.currentTarget.setPointerCapture(e.pointerId)
                 press.current = { id: item.visual.id, ...p, t: performance.now(), moved: false }
                 world.current.grab = { id: item.visual.id, ...p }
@@ -175,7 +180,7 @@ export function BubbleStage() {
                 const pr = press.current
                 const grab = world.current.grab
                 if (!pr || !grab) return
-                const p = local(e)
+                const p = pointer(e)
                 if (Math.hypot(p.x - pr.x, p.y - pr.y) > TAP_SLOP) pr.moved = true
                 grab.x = p.x
                 grab.y = p.y

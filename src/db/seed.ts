@@ -2,6 +2,13 @@ import { addDays, addMonths, monthOf, parseISODate, shiftCharge, todayISO, type 
 import type { Category, Expense, Subscription } from '@/domain'
 import type { BudgetDB } from './database'
 
+/** A demo subscription: most are active and filed under Suscripciones. */
+const sub = (s: Omit<Subscription, 'categoryId' | 'status'> & Partial<Subscription>): Subscription => ({
+  categoryId: 'subs',
+  status: 'active',
+  ...s,
+})
+
 /**
  * Demo data for the portfolio build: a believable month for one person in
  * Spain, generated relative to today so it never looks stale.
@@ -49,11 +56,6 @@ export function buildSeed(today: ISODate = todayISO()) {
     .filter(([d]) => d <= upTo)
     .map(([d, categoryId, amountCents, merchant], i) => ({ id: `e${i}`, date: day(d), categoryId, amountCents, merchant }))
 
-  const sub = (s: Omit<Subscription, 'categoryId' | 'status'> & Partial<Subscription>): Subscription => ({
-    categoryId: 'subs',
-    status: 'active',
-    ...s,
-  })
   const subscriptions: Subscription[] = [
     sub({ id: 'netflix', name: 'Netflix', brand: 'netflix', amountCents: 1399, cadence: 'monthly', startedAt: '2021-03-14', nextChargeAt: addDays(today, 6) }),
     sub({ id: 'spotify', name: 'Spotify', brand: 'spotify', amountCents: 1199, cadence: 'monthly', startedAt: '2019-03-02', nextChargeAt: addDays(today, 4) }),

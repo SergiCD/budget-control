@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, daysBetween, monthOf } from './dates'
+import { addMonths, daysBetween, monthName, monthOf } from './dates'
 
 describe('addMonths', () => {
   it('clamps to the end of shorter months and recovers the anchor day', () => {
@@ -22,4 +22,9 @@ describe('daysBetween', () => {
 
 it('monthOf keeps year and month', () => {
   expect(monthOf('2026-11-28')).toBe('2026-11')
+})
+
+it('monthName speaks Spanish', () => {
+  expect(monthName('2026-11')).toBe('noviembre')
+  expect(monthName('2027-01')).toBe('enero')
 })

@@ -13,7 +13,8 @@ type Props = {
 export function FilterChips({ chips, active, onToggle }: Props) {
   if (chips.length === 0) return <div className="h-[52px]" aria-hidden="true" />
   return (
-    <div role="group" aria-label="Filtros" className="flex flex-wrap justify-center gap-2">
+    <fieldset className="flex flex-wrap justify-center gap-2">
+      <legend className="sr-only">Filtros</legend>
       {chips.map((c) => {
         const on = c.id === active
         return (
@@ -36,6 +37,6 @@ export function FilterChips({ chips, active, onToggle }: Props) {
           </button>
         )
       })}
-    </div>
+    </fieldset>
   )
 }

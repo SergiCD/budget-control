@@ -24,7 +24,7 @@ function Transactions() {
   const days = useMemo(() => {
     const groups = new Map<string, typeof expenses>()
     const shown = expenses.filter((e) => monthOf(e.date) === month && (!categoria || e.categoryId === categoria))
-    for (const e of shown.sort((a, b) => b.date.localeCompare(a.date))) {
+    for (const e of shown.toSorted((a, b) => b.date.localeCompare(a.date))) {
       groups.set(e.date, [...(groups.get(e.date) ?? []), e])
     }
     return [...groups]

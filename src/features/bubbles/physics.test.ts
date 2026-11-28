@@ -79,7 +79,7 @@ describe('bubble physics', () => {
       for (const b of world.bodies) fastest = Math.max(fastest, Math.hypot(b.vx, b.vy))
     }
     expect(fastest).toBeLessThanOrEqual(6)
-    expect(world.bodies.map((b) => b.id).sort()).toEqual(other.map((o) => o.id).sort())
+    expect(world.bodies.map((b) => b.id).toSorted()).toEqual(other.map((o) => o.id).toSorted())
     expect(worstOverlap(world)).toBeLessThan(0.5)
   })
 

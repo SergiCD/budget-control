@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { cancel, undoCancel } from '@/db/actions'
 import { formatEUR, monthlyEquivalent, relativeDay, subscriptionsMonthlyTotal, type Subscription } from '@/domain'
 import { DetailLayout } from '@/features/detail/DetailLayout'
@@ -21,7 +21,7 @@ function SubscriptionDetail() {
   const data = useMonthData()
   const navigate = useNavigate()
   // What it was before cancelling here, so "Deshacer" can put it back exactly.
-  const previous = useRef<Subscription['status'] | null>(null)
+  const [previous, setPrevious] = useState<Subscription['status'] | null>(null)
   const [state, setState] = useState<ActionState>('idle')
   const items = useMemo(() => subscriptionsView(data, undefined, id).items, [data, id])
 
@@ -33,7 +33,7 @@ function SubscriptionDetail() {
   const monthly = monthlyEquivalent(sub.amountCents, sub.cadence)
   const total = subscriptionsMonthlyTotal(data.subscriptions)
   const cancelled = sub.status === 'cancelled'
-  const wasTrial = sub.status === 'trial' || previous.current === 'trial'
+  const wasTrial = sub.status === 'trial' || previous === 'trial'
 
   const eyebrow = cancelled ? 'Cancelada' : sub.status === 'trial' ? 'Prueba gratuita' : EVERY[sub.cadence]
   const [y, m] = sub.startedAt.split('-').map(Number) as [number, number]
@@ -47,8 +47,8 @@ function SubscriptionDetail() {
 
   const back = () => navigate({ to: '/', search: { vista: 'suscripciones' } })
   const restore = async () => {
-    await undoCancel(id, previous.current ?? 'active')
-    previous.current = null
+    await undoCancel(id, previous ?? 'active')
+    setPrevious(null)
     setState('idle')
   }
 
@@ -90,7 +90,7 @@ function SubscriptionDetail() {
               state={state}
               onStateChange={setState}
               onRun={async () => {
-                previous.current = await cancel(id)
+                setPrevious(await cancel(id))
               }}
             />
           </>

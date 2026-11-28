@@ -55,3 +55,11 @@ export function daysBetween(a: ISODate, b: ISODate): number {
   const pb = parseISODate(b)
   return Math.round((Date.UTC(pb.y, pb.m - 1, pb.d) - Date.UTC(pa.y, pa.m - 1, pa.d)) / 86_400_000)
 }
+
+const monthFormat = new Intl.DateTimeFormat('es-ES', { month: 'long' })
+
+/** "noviembre" for "2026-11". */
+export function monthName(month: MonthKey): string {
+  const [y, m] = month.split('-').map(Number) as [number, number]
+  return monthFormat.format(new Date(y, m - 1, 1))
+}

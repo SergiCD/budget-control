@@ -26,24 +26,23 @@ const CELL = 1.1 // em; a touch taller than the digits so nothing clips
  */
 export function RollingNumber({ value, format, className }: Props) {
   const text = format(value)
-  // Number the digits from the right: the last one is place 0.
-  let place = 0
   const chars = [...text]
-    .reverse()
-    .map((ch) => (/\d/.test(ch) ? { ch, place: place++ } : { ch, place: -1 }))
-    .reverse()
+  // Number the digits from the right: the last digit is place 0, the one before it 1…
+  const digitsAfter = chars.map((_, i) => chars.slice(i + 1).filter((c) => /\d/.test(c)).length)
 
   return (
-    <span className={className} role="img" aria-label={text}>
-      {chars.map((c, i) =>
-        c.place < 0 ? (
-          <span key={`s${chars.length - i}`} aria-hidden="true">
-            {c.ch}
-          </span>
-        ) : (
-          <Column key={`d${c.place}`} count={Math.floor(value / 10 ** c.place)} place={c.place} />
-        ),
-      )}
+    <span className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {chars.map((ch, i) =>
+          /\d/.test(ch) ? (
+            <Column key={`d${digitsAfter[i]}`} count={Math.floor(value / 10 ** digitsAfter[i]!)} place={digitsAfter[i]!} />
+          ) : (
+            // Keyed from the right so separators keep their identity when the number grows.
+            <span key={`s${chars.length - i}`}>{ch}</span>
+          ),
+        )}
+      </span>
     </span>
   )
 }

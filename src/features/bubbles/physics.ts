@@ -177,7 +177,7 @@ export function syncBodies(world: World, next: readonly { id: string; radius: nu
   const wanted = new Map(next.map((n) => [n.id, n.radius]))
   const existing = new Map(world.bodies.filter((b) => !b.leaving).map((b) => [b.id, b]))
   const c = centreOf(world.bounds)
-  const fresh = next.filter((n) => !existing.has(n.id)).sort((a, b) => b.radius - a.radius)
+  const fresh = next.filter((n) => !existing.has(n.id)).toSorted((a, b) => b.radius - a.radius)
   const meanR = next.reduce((s, n) => s + n.radius, 0) / Math.max(1, next.length)
   const golden = Math.PI * (3 - Math.sqrt(5))
 

@@ -52,6 +52,8 @@ export function StatefulButton({ labels, onRun, variant = 'primary', state: cont
       type="button"
       onClick={run}
       aria-disabled={state !== 'idle'}
+      // The visible text swaps inside an animation; the label states it plainly.
+      aria-label={labels[state]}
       aria-live="polite"
       className={`relative flex h-[50px] w-full items-center justify-center overflow-hidden rounded-pill text-body font-medium transition-transform duration-200 ease-spring hover:-translate-y-px active:scale-[.97] aria-disabled:hover:translate-y-0 aria-disabled:active:scale-100 ${tone}`}
     >

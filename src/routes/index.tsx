@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useCallback, useMemo } from 'react'
 import { z } from 'zod'
-import { formatEUR, headline } from '@/domain'
+import { formatEUR, headline, monthName } from '@/domain'
 import { BubbleArea } from '@/features/bubbles'
 import { FilterChips } from '@/features/home/FilterChips'
 import { useMonthData } from '@/features/home/useMonthData'
@@ -21,15 +21,13 @@ export const Route = createFileRoute('/')({
   component: Home,
 })
 
-const monthName = new Intl.DateTimeFormat('es-ES', { month: 'long' })
-
 function Home() {
   const { vista = 'categorias', filtro } = Route.useSearch()
   const navigate = useNavigate({ from: '/' })
   const data = useMonthData()
 
   const view = useMemo(
-    () => (vista === 'suscripciones' ? subscriptionsView(data, filtro) : categoriesView(data, filtro, monthName.format(new Date()))),
+    () => (vista === 'suscripciones' ? subscriptionsView(data, filtro) : categoriesView(data, filtro, monthName(data.month))),
     [data, vista, filtro],
   )
   const context = useMemo(

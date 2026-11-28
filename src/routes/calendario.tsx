@@ -27,7 +27,7 @@ function Upcoming() {
         list.push({ date, title: s.name, detail: 'Cargo de la suscripción', amountCents: s.amountCents, color })
       }
     }
-    return list.sort((a, b) => a.date.localeCompare(b.date))
+    return list.toSorted((a, b) => a.date.localeCompare(b.date))
   }, [subscriptions, today])
   const total = events.reduce((s, e) => s + (e.amountCents ?? 0), 0)
 
