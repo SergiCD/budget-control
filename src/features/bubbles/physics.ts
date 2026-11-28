@@ -230,12 +230,3 @@ export function settle(world: World, maxFrames = 2000): number {
   }
   return frames
 }
-
-/** The body under a point, preferring the smallest when circles touch. */
-export function hitTest(world: World, x: number, y: number): Body | null {
-  let hit: Body | null = null
-  for (const b of world.bodies) {
-    if (!b.leaving && Math.hypot(x - b.x, y - b.y) <= b.r && (!hit || b.r < hit.r)) hit = b
-  }
-  return hit
-}

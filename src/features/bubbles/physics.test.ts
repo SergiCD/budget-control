@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createWorld, hitTest, isSettled, setFocus, settle, step, syncBodies, type World } from './physics'
+import { createWorld, isSettled, setFocus, settle, step, syncBodies, type World } from './physics'
 
 const box = { left: 0, top: 0, right: 360, bottom: 480 }
 const specs = [
@@ -111,13 +111,6 @@ describe('bubble physics', () => {
     world.grab = null
     settle(world)
     expect(isSettled(world)).toBe(true)
-  })
-
-  it('hit-tests the bubble under a point', () => {
-    const world = settled()
-    const food = world.bodies.find((b) => b.id === 'food')!
-    expect(hitTest(world, food.x, food.y)?.id).toBe('food')
-    expect(hitTest(world, -50, -50)).toBeNull()
   })
 
   it('brings a focused bubble to its point, blurs the rest and clears it again', () => {
