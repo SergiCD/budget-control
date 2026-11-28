@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
+import type { BubbleVisual } from './sprites'
 import { fitRadii } from './layout'
 import { createWorld, isSettled, settle, step, syncBodies, type World } from './physics'
 import { FlatRenderer, LensRenderer, type BubbleRenderer } from './renderer'
@@ -30,13 +31,22 @@ export function BubbleStage() {
   const still = useRef(false)
   const press = useRef<{ id: string; x: number; y: number; t: number; moved: boolean } | null>(null)
 
-  const visuals = useMemo(() => new Map(items.map((i) => [i.visual.id, i.visual])), [items])
-  const frame = useRef({ visuals })
-  frame.current.visuals = visuals
+  // Visuals outlive their items: a bubble that leaves the screen keeps its disc
+  // while it shrinks away. Entries are dropped once the body is gone.
+  const visuals = useRef(new Map<string, BubbleVisual>())
+  const current = useRef(new Set<string>())
+  useMemo(() => {
+    current.current = new Set(items.map((i) => i.visual.id))
+    for (const i of items) visuals.current.set(i.visual.id, i.visual)
+  }, [items])
 
   const draw = () => {
     const w = world.current
-    renderer.current?.render({ bodies: w.bodies, visuals: frame.current.visuals, still: still.current })
+    if (visuals.current.size > current.current.size) {
+      const alive = new Set(w.bodies.map((b) => b.id))
+      for (const id of visuals.current.keys()) if (!alive.has(id) && !current.current.has(id)) visuals.current.delete(id)
+    }
+    renderer.current?.render({ bodies: w.bodies, visuals: visuals.current, still: still.current })
     for (const b of w.bodies) {
       const el = buttons.current.get(b.id)
       if (el) el.style.transform = `translate(${b.x - b.r}px, ${b.y - b.r}px)`

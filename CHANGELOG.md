@@ -20,6 +20,11 @@ All notable changes to this project are documented here. The format follows
 - Glass tab bar with first versions of **Calendario** (next 30 days of charges
   and trial ends) and **Movimientos** (this month's expenses by day).
 
+### Changed
+- Switching views no longer makes the bubbles bounce hard: new ones grow in
+  from nothing in a ripple, old ones shrink away without pushing, and speed
+  from overlap correction is capped.
+
 ### Notes
 - "Añadir" (phase 5) and the Ahora / Ideal switch (phase 6) are left out until
   they work, rather than shown disabled.
