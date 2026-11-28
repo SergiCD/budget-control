@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Budget Control — Art direction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* Design tokens — these become src/styles/tokens.css in phase 1. */
+:root{
+  --bg:#E9EEF2; --bg-deep:#DDE4EA; --surface:#FFFFFF; --glass:rgba(255,255,255,.62);
+  --ink:#14171A; --ink-2:#3A4148; --muted:#5C656F; --hair:rgba(20,23,26,.10);
+  --accent:#E5483B; /* the only accent: budget rings, over-budget, pending dot */
+  --inv:#14171A; --inv-ink:#F4F7F9;
+
+  /* category hues — saturated enough for icons, never violet */
+  --c-home:#3F74D6; --c-food:#EA7A2E; --c-move:#159C8A; --c-fun:#DB3F6A;
+  --c-health:#2FA75E; --c-shop:#D39A12; --c-subs:#5E738C;
+
+  --font:"Host Grotesk", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --t-total:clamp(34px, 9vw, 40px); --t-title:26px; --t-body:16px; --t-label:13px;
+
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px;
+  --r-pill:999px; --r-sheet:28px; --r-card:22px; --r-control:14px;
+
+  --sh-glass: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(20,23,26,.05), 0 10px 28px -10px rgba(20,23,26,.18);
+  --sh-bubble: inset -8px -12px 22px rgba(20,23,26,.07), inset 8px 10px 18px rgba(255,255,255,.95), 0 22px 30px -16px rgba(20,23,26,.38);
+  --blur: blur(22px) saturate(180%);
+
+  --ease-spring: cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box} html,body{margin:0}
+body{font-family:var(--font);color:var(--ink);background:#F6F8FA;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+
+/* Board layout */
+.board{max-width:1360px;margin:0 auto;padding:64px 40px 96px}
+.board > header{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;margin-bottom:56px}
+.board h1{font-size:56px;font-weight:500;letter-spacing:-.04em;line-height:1;margin:0}
+.board h1 span{color:var(--muted)}
+.board header p{font-size:18px;line-height:1.6;color:var(--ink-2);margin:0;max-width:52ch}
+.board h2{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 16px}
+.row{display:grid;gap:24px}
+.tokens{grid-template-columns:repeat(4,1fr);margin-bottom:64px}
+.panel{background:var(--surface);border-radius:var(--r-card);padding:24px;box-shadow:0 1px 0 var(--hair)}
+.sw{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:14px}
+.sw i{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--hair)}
+.sw b{font-weight:500;min-width:84px} .sw code{color:var(--muted);font-size:13px}
+.type-spec div{padding:10px 0;border-bottom:1px solid var(--hair)} .type-spec div:last-child{border:0}
+.type-spec small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+
+/* Phones */
+.screens{grid-template-columns:repeat(3,1fr);justify-items:center;align-items:start}
+.screen-label{font-size:13px;font-weight:500;color:var(--muted);margin:16px 0 0;text-align:center}
+.phone{width:360px;height:760px;border-radius:52px;padding:10px;background:#101214;box-shadow:0 40px 80px -40px rgba(20,23,26,.5)}
+.app{position:relative;height:100%;border-radius:42px;overflow:hidden;background:
+  radial-gradient(120% 70% at 50% 45%, #F1F5F8 0%, var(--bg) 55%, var(--bg-deep) 100%);}
+.status{display:flex;justify-content:space-between;align-items:center;padding:16px 28px 0;font-size:15px;font-weight:600}
+.island{position:absolute;top:10px;left:50%;translate:-50% 0;width:112px;height:32px;border-radius:20px;background:#101214}
+.top{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 22px 0}
+.label{font-size:var(--t-label);color:var(--muted);font-weight:500}
+.total{font-size:var(--t-total);font-weight:500;line-height:1.1;margin:4px 0 6px}
+.context{font-size:15px;color:var(--ink-2);line-height:1.4;max-width:24ch;margin:0}
+.title{font-size:var(--t-title);font-weight:500;letter-spacing:-.03em;margin:2px 0 4px}
+
+/* Glass primitives */
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.38));backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(20,23,26,.04), 0 1px 2px rgba(20,23,26,.05), 0 12px 30px -12px rgba(20,23,26,.22)}
+/* WebGL layer sits behind the UI; CSS bubbles remain as the no-WebGL fallback */
+.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.app > :not(.gl){z-index:1} .status,.top,.app > div[style*="padding"]{position:relative}
+.has-gl .css-bubbles{display:none}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--r-pill);
+  font:500 14px var(--font);color:var(--ink);border:0;cursor:pointer;transition:transform .2s var(--ease-spring), box-shadow .2s}
+.pill:hover{transform:translateY(-1px)} .pill:active{transform:scale(.96)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:var(--r-pill);border:0;
+  font:500 16px var(--font);cursor:pointer;transition:transform .2s var(--ease-spring), background .2s}
+.btn:hover{transform:translateY(-1px)} .btn:active{transform:scale(.97)}
+.btn-primary{background:var(--inv);color:var(--inv-ink)}
+.btn-secondary{background:var(--surface);color:var(--ink);box-shadow:var(--sh-glass)}
+.btn:focus-visible,.pill:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.seg{display:inline-flex;padding:4px;border-radius:var(--r-pill);gap:2px}
+.seg span{padding:7px 14px;border-radius:var(--r-pill);font-size:14px;font-weight:500;color:var(--muted)}
+.seg span.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(20,23,26,.1)}
+
+/* Bubble — CSS stand-in for the WebGL glass sphere */
+.cluster{position:absolute;inset:0}
+.bubble{position:absolute;border-radius:50%;display:grid;place-items:center;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255,255,255,.98) 0 8%, rgba(255,255,255,0) 22%),
+    radial-gradient(circle at 70% 80%, rgba(255,255,255,.7) 0 6%, rgba(255,255,255,0) 18%),
+    radial-gradient(circle at 50% 50%, rgba(248,250,252,.55) 0 55%, rgba(214,223,231,.65) 78%, rgba(255,255,255,.85) 100%);
+  box-shadow:var(--sh-bubble);backdrop-filter:blur(4px)}
+.bubble .core{position:absolute;inset:27%;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 40% 35%, color-mix(in oklab, var(--h) 18%, white), color-mix(in oklab, var(--h) 32%, white));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.bubble svg{width:52%;height:52%;color:var(--h)}
+.bubble img{width:56%;height:56%}
+.blurred .bubble{filter:blur(7px);opacity:.55}
+
+.filters{position:absolute;left:22px;right:22px;bottom:104px;display:flex;justify-content:space-between}
+.filter{font-size:13px;font-weight:500}
+.filter .dots{display:flex;margin-bottom:6px} .filter .dots i{width:14px;height:14px;border-radius:50%;margin-right:-3px;box-shadow:0 0 0 2px var(--bg)}
+.filter em{font-style:normal;color:var(--muted);margin-left:3px}
+.dock{position:absolute;left:16px;right:16px;bottom:22px;display:flex;justify-content:space-between;gap:8px}
+.tabs{display:flex;gap:2px;padding:4px;border-radius:var(--r-pill)}
+.tabs span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.tabs span.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(20,23,26,.1)}
+.tabs svg{width:20px;height:20px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;margin-left:5px;vertical-align:middle}
+
+.actions{position:absolute;left:18px;right:18px;bottom:30px;display:grid;gap:10px}
+.ring{position:absolute;left:50%;top:330px;translate:-50% -50%;width:228px;height:228px}
+.ring-amt{position:absolute;top:212px;left:268px;font-size:18px;font-weight:500}
+.insight{position:absolute;left:16px;right:16px;bottom:96px;background:var(--inv);color:var(--inv-ink);border-radius:26px;padding:16px 16px 12px}
+.insight p{margin:0 4px 14px;font-size:15px;line-height:1.45}
+.insight .btn{height:44px;background:var(--surface);color:var(--ink)}
+
+.notes{grid-template-columns:repeat(3,1fr);margin-top:72px}
+.notes h3{font-size:18px;font-weight:500;letter-spacing:-.02em;margin:0 0 8px}
+.notes p{font-size:16px;line-height:1.6;color:var(--ink-2);margin:0}
+.states{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:sp 0.9s linear infinite}
+@keyframes sp{to{rotate:360deg}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:1100px){.screens,.tokens,.notes,.board>header{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<!-- Lucide category glyphs (MIT) as reusable symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-food" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></symbol>
+    <symbol id="i-fun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></symbol>
+    <symbol id="i-health" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-shop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+    <symbol id="i-subs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  </defs>
+</svg>
+
+<main class="board">
+  <header>
+    <h1>Cada euro<br><span>tiene peso.</span></h1>
+    <p>Dirección de arte para Budget Control. El gasto se convierte en objetos físicos: cuanto más gastas en algo, más grande y pesada es su burbuja de cristal, y el conjunto se asienta como canicas en un cuenco. La interfaz es casi toda neutra: el color solo viene de las categorías, de los logos reales y de un único rojo que avisa.</p>
+  </header>
+
+  <section class="row tokens" aria-label="Tokens">
+    <div class="panel">
+      <h2>Neutros</h2>
+      <div class="sw"><i style="background:#E9EEF2"></i><b>Fondo</b><code>#E9EEF2</code></div>
+      <div class="sw"><i style="background:#FFFFFF"></i><b>Superficie</b><code>#FFFFFF · 62% glass</code></div>
+      <div class="sw"><i style="background:#5C656F"></i><b>Secundario</b><code>#5C656F</code></div>
+      <div class="sw"><i style="background:#14171A"></i><b>Tinta</b><code>#14171A</code></div>
+      <div class="sw"><i style="background:#E5483B"></i><b>Acento</b><code>#E5483B · solo avisos</code></div>
+    </div>
+    <div class="panel">
+      <h2>Categorías</h2>
+      <div class="sw"><i style="background:var(--c-home)"></i><b>Hogar</b><code>#3F74D6</code></div>
+      <div class="sw"><i style="background:var(--c-food)"></i><b>Comida</b><code>#EA7A2E</code></div>
+      <div class="sw"><i style="background:var(--c-move)"></i><b>Transporte</b><code>#159C8A</code></div>
+      <div class="sw"><i style="background:var(--c-fun)"></i><b>Ocio</b><code>#DB3F6A</code></div>
+      <div class="sw"><i style="background:var(--c-health)"></i><b>Salud</b><code>#2FA75E</code></div>
+      <div class="sw"><i style="background:var(--c-shop)"></i><b>Compras</b><code>#D39A12</code></div>
+    </div>
+    <div class="panel type-spec">
+      <h2>Tipografía · Host Grotesk</h2>
+      <div><span class="num" style="font-size:38px;font-weight:500">1.284,60 €</span><small>Total · 40/500, −3,5 %, cifras tabulares</small></div>
+      <div><span style="font-size:26px;font-weight:500;letter-spacing:-.03em">Comida y súper</span><small>Título de detalle · 26/500</small></div>
+      <div><span style="font-size:16px">Te quedan 215 € para Ocio.</span><small>Texto · 16/400, interlineado 1,45</small></div>
+      <div><span class="label">Gastado en noviembre</span><small>Etiqueta · 13/500, gris</small></div>
+    </div>
+    <div class="panel">
+      <h2>Forma, sombra y movimiento</h2>
+      <div class="type-spec">
+        <div>Píldoras 999 · hojas 28 · tarjetas 22 · controles 14<small>Radios</small></div>
+        <div>4 · 8 · 12 · 16 · 24 · 32 · 48<small>Espaciado (base 4)</small></div>
+        <div>Cristal: blur 22 + saturación 180 %, borde de luz arriba<small>Superficies</small></div>
+        <div>Muelle 380 / 32 · pulsar 0,97 · hover −1 px<small>Movimiento de la interfaz</small></div>
+      </div>
+      <div class="states">
+        <button class="btn btn-primary">Cancelar Netflix</button>
+        <button class="btn btn-primary" aria-busy="true"><span class="spin"></span>Cancelando…</button>
+        <button class="btn btn-primary"><svg width="18" height="18"><use href="#i-check"/></svg>Cancelada</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="row screens" aria-label="Pantallas clave">
+    <!-- 1 · Home, categories view -->
+    <figure style="margin:0">
+      <div class="phone"><div class="app" data-gl="home">
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="top">
+          <div>
+            <div class="label">Gastado en noviembre</div>
+            <div class="total num">1.284,60 €</div>
+            <p class="context">Te quedan 215 € para Ocio hasta fin de mes.</p>
+          </div>
+          <button class="pill glass"><svg width="14" height="14"><use href="#i-plus"/></svg>Añadir</button>
+        </div>
+        <div style="padding:16px 22px 0"><div class="seg glass"><span class="on">Categorías</span><span>Suscripciones</span></div></div>
+        <div class="cluster css-bubbles">
+          <div class="bubble" style="--h:var(--c-home);width:130px;height:130px;left:60px;top:310px"><div class="core"><svg><use href="#i-home"/></svg></div></div>
+          <div class="bubble" style="--h:var(--c-food);width:110px;height:110px;left:188px;top:297px"><div class="core"><svg><use href="#i-food"/></svg></div></div>
+          <div class="bubble" style="--h:var(--c-fun);width:84px;height:84px;left:190px;top:408px"><div class="core"><svg><use href="#i-fun"/></svg></div></div>
+          <div class="bubble" style="--h:var(--c-move);width:76px;height:76px;left:112px;top:442px"><div class="core"><svg><use href="#i-move"/></svg></div></div>
+          <div class="bubble" style="--h:var(--c-subs);width:66px;height:66px;left:39px;top:437px"><div class="core"><svg><use href="#i-subs"/></svg></div></div>
+          <div class="bubble" style="--h:var(--c-shop);width:58px;height:58px;left:141px;top:253px"><div class="core"><svg><use href="#i-shop"/></svg></div></div>
+          <div class="bubble" style="--h:var(--c-health);width:46px;height:46px;left:277px;top:407px"><div class="core"><svg><use href="#i-health"/></svg></div></div>
+        </div>
+        <div class="filters">
+          <div class="filter"><div class="dots"><i style="background:var(--c-fun)"></i></div>Sobre presupuesto<em>1</em></div>
+          <div class="filter"><div class="dots"><i style="background:#E50914"></i><i style="background:#1DB954"></i><i style="background:var(--c-subs)"></i></div>Renuevan<em>3</em></div>
+          <div class="filter"><div class="dots"><i style="background:#F24E1E"></i></div>Pruebas<em>1</em></div>
+        </div>
+        <div class="dock">
+          <div class="tabs glass"><span class="on"><svg><use href="#i-wallet"/></svg></span><span><svg><use href="#i-cal"/></svg></span><span><svg><use href="#i-list"/></svg></span></div>
+          <div class="seg glass" style="align-self:center"><span class="on">Ahora</span><span>Ideal<i class="dot"></i></span></div>
+        </div>
+      </div></div>
+      <figcaption class="screen-label">Inicio · categorías</figcaption>
+    </figure>
+
+    <!-- 2 · Detail -->
+    <figure style="margin:0">
+      <div class="phone"><div class="app" data-gl="detail">
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="top" style="display:block">
+          <button class="pill glass" style="width:36px;padding:0;margin-bottom:14px" aria-label="Volver"><svg width="16" height="16"><use href="#i-back"/></svg></button>
+          <div class="label">Presupuesto mensual · 400 €</div>
+          <div class="title">Comida y súper</div>
+          <p class="context" style="max-width:30ch">Llevas 312,40 €. A este ritmo cierras el mes en 389 €.</p>
+        </div>
+        <div class="cluster blurred">
+          <div class="bubble" style="--h:var(--c-home);width:110px;height:110px;left:-20px;top:250px"><div class="core"></div></div>
+          <div class="bubble" style="--h:var(--c-fun);width:70px;height:70px;left:290px;top:420px"><div class="core"></div></div>
+          <div class="bubble" style="--h:var(--c-move);width:64px;height:64px;left:40px;top:470px"><div class="core"></div></div>
+          <div class="bubble" style="--h:var(--c-shop);width:50px;height:50px;left:270px;top:220px"><div class="core"></div></div>
+        </div>
+        <svg class="ring" viewBox="0 0 228 228" aria-hidden="true">
+          <circle cx="114" cy="114" r="106" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="6"/>
+          <circle cx="114" cy="114" r="106" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"
+            stroke-dasharray="666" stroke-dashoffset="146" transform="rotate(-90 114 114)"/>
+        </svg>
+        <div class="bubble css-bubbles" style="--h:var(--c-food);width:180px;height:180px;left:80px;top:240px"><div class="core"><svg><use href="#i-food"/></svg></div></div>
+        <div class="ring-amt num">78 %</div>
+        <div class="actions">
+          <button class="btn btn-secondary">Ajustar presupuesto</button>
+          <button class="btn btn-primary">Añadir gasto</button>
+        </div>
+      </div></div>
+      <figcaption class="screen-label">Detalle · anillo de presupuesto</figcaption>
+    </figure>
+
+    <!-- 3 · Ideal mode, subscriptions view -->
+    <figure style="margin:0">
+      <div class="phone"><div class="app" data-gl="ideal">
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="top">
+          <div>
+            <div class="label">Con los cambios propuestos</div>
+            <div class="total num">58,96 €</div>
+            <p class="context">19 € menos al mes, desde diciembre.</p>
+          </div>
+          <button class="pill glass"><svg width="14" height="14"><use href="#i-plus"/></svg>Añadir</button>
+        </div>
+        <div class="cluster css-bubbles">
+          <div class="bubble" style="--h:#FF0000;width:118px;height:118px;left:70px;top:236px"><div class="core" style="background:#fff"><img src="https://cdn.simpleicons.org/youtube/FF0000" alt="YouTube Premium"></div></div>
+          <div class="bubble" style="--h:#E50914;width:84px;height:84px;left:192px;top:226px"><div class="core" style="background:#fff"><img src="https://cdn.simpleicons.org/netflix/E50914" alt="Netflix"></div></div>
+          <div class="bubble" style="--h:#1DB954;width:78px;height:78px;left:176px;top:316px"><div class="core" style="background:#fff"><img src="https://cdn.simpleicons.org/spotify/1DB954" alt="Spotify"></div></div>
+          <div class="bubble" style="--h:#3693F3;width:58px;height:58px;left:120px;top:352px"><div class="core" style="background:#fff"><img src="https://cdn.simpleicons.org/icloud/3693F3" alt="iCloud"></div></div>
+          <div class="bubble" style="--h:#000;width:48px;height:48px;left:262px;top:300px;opacity:.45"><div class="core" style="background:#fff"><img src="https://cdn.simpleicons.org/notion/14171A" alt="Notion"></div></div>
+        </div>
+        <div class="insight">
+          <p>No abres Notion desde agosto y Netflix con anuncios cuesta 6 € menos al mes.</p>
+          <button class="btn">Ahorrar 19 € al mes</button>
+        </div>
+        <div class="dock">
+          <div class="tabs glass"><span class="on"><svg><use href="#i-wallet"/></svg></span><span><svg><use href="#i-cal"/></svg></span><span><svg><use href="#i-list"/></svg></span></div>
+          <div class="seg glass" style="align-self:center"><span>Ahora</span><span class="on">Ideal</span></div>
+        </div>
+      </div></div>
+      <figcaption class="screen-label">Ideal · suscripciones</figcaption>
+    </figure>
+  </section>
+
+  <section class="row notes" aria-label="Principios">
+    <div><h3>El peso es el dato</h3><p>Área ∝ importe. Nunca hay barras ni gráficos de tarta en Inicio: la escala del gasto se lee de un vistazo por el tamaño, y el número exacto aparece al tocar.</p></div>
+    <div><h3>Un solo rojo</h3><p>El rojo marca presupuesto consumido, avisos y el punto de "hay ahorro en Ideal". Todo lo demás es neutro, la tinta casi negra o el color propio de la categoría y de las marcas.</p></div>
+    <div><h3>Cristal con mesura</h3><p>El cristal se reserva para la capa flotante (barra, botones, selectores) y para las burbujas. El contenido se lee sobre fondo opaco y el contraste del texto siempre es de 7:1.</p></div>
+  </section>
+</main>
+
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// Lucide glyphs (MIT), 24x24 grid. Circles are [cx, cy, r].
+const GLYPHS = {
+  home:  { d:['M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8','M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'] },
+  food:  { d:['M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12'], c:[[8,21,1],[19,21,1]] },
+  move:  { d:['M8 6v6','M15 6v6','M2 12h19.6','M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3','M9 18h5'], c:[[7,18,2],[16,18,2]] },
+  fun:   { d:['M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z','M13 5v2','M13 17v2','M13 11v2'] },
+  health:{ d:['M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'] },
+  shop:  { d:['M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z','M3 6h18','M16 10a4 4 0 0 1-8 0'] },
+  subs:  { d:['M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8','M3 3v5h5','M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16','M16 16h5v5'] },
+};
+
+// Positions are the bubble centres in CSS px inside each 340x740 screen.
+const SCENES = {
+  home: [
+    { x:125, y:375, r:65, hue:'#3F74D6', glyph:'home' },
+    { x:243, y:352, r:55, hue:'#EA7A2E', glyph:'food' },
+    { x:232, y:450, r:42, hue:'#DB3F6A', glyph:'fun' },
+    { x:150, y:480, r:38, hue:'#159C8A', glyph:'move' },
+    { x:72,  y:470, r:33, hue:'#5E738C', glyph:'subs' },
+    { x:170, y:282, r:29, hue:'#D39A12', glyph:'shop' },
+    { x:300, y:430, r:23, hue:'#2FA75E', glyph:'health' },
+  ],
+  detail: [ { x:170, y:330, r:90, hue:'#EA7A2E', glyph:'food' } ],
+  ideal: [
+    { x:129, y:295, r:59, hue:'#FF0000', logo:'youtube' },
+    { x:234, y:268, r:42, hue:'#E50914', logo:'netflix' },
+    { x:215, y:355, r:39, hue:'#1DB954', logo:'spotify' },
+    { x:149, y:381, r:29, hue:'#3693F3', logo:'icloud' },
+    { x:286, y:324, r:24, hue:'#14171A', logo:'notion' },
+  ],
+};
+
+const mix = (hex, t) => { // blend a hex colour towards white by (1 - t)
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
+  return `rgb(${c.map(v => Math.round(255 + (v - 255) * t)).join(',')})`;
+};
+const loadImage = src => new Promise((ok, fail) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = fail; i.src = src; });
+
+async function discTexture(spec) {
+  const S = 256, cv = Object.assign(document.createElement('canvas'), { width:S, height:S }), g = cv.getContext('2d');
+  const grad = g.createRadialGradient(S*.4, S*.35, 0, S/2, S/2, S/2);
+  grad.addColorStop(0, spec.logo ? '#ffffff' : mix(spec.hue, .14));
+  grad.addColorStop(1, spec.logo ? '#f3f5f7' : mix(spec.hue, .30));
+  g.fillStyle = grad; g.beginPath(); g.arc(S/2, S/2, S/2, 0, Math.PI*2); g.fill();
+  if (spec.glyph) {
+    const G = GLYPHS[spec.glyph];
+    g.save(); g.translate(S*.24, S*.24); g.scale(S*.52/24, S*.52/24);
+    g.strokeStyle = spec.hue; g.lineWidth = 2; g.lineCap = g.lineJoin = 'round';
+    G.d.forEach(d => g.stroke(new Path2D(d)));
+    (G.c || []).forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.stroke(); });
+    g.restore();
+  } else {
+    try { const img = await loadImage(`https://cdn.simpleicons.org/${spec.logo}/${spec.hue.slice(1)}`); g.drawImage(img, S*.22, S*.22, S*.56, S*.56); }
+    catch { g.fillStyle = spec.hue; g.font = `600 ${S*.4}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(spec.logo[0].toUpperCase(), S/2, S/2); }
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
+function backgroundTexture(w, h) {
+  // Same radial wash as the CSS .app background, so refraction picks it up.
+  const cv = Object.assign(document.createElement('canvas'), { width:w, height:h }), g = cv.getContext('2d');
+  const grad = g.createRadialGradient(w*.5, h*.45, 0, w*.5, h*.45, Math.max(w, h)*.75);
+  grad.addColorStop(0, '#F1F5F8'); grad.addColorStop(.55, '#E9EEF2'); grad.addColorStop(1, '#DDE4EA');
+  g.fillStyle = grad; g.fillRect(0, 0, w, h);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+const shadowTex = (() => {
+  const cv = Object.assign(document.createElement('canvas'), { width:128, height:128 }), g = cv.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(20,23,26,.42)'); grad.addColorStop(.5, 'rgba(20,23,26,.14)'); grad.addColorStop(1, 'rgba(20,23,26,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(cv);
+})();
+
+async function mount(app) {
+  const specs = SCENES[app.dataset.gl], w = app.clientWidth, h = app.clientHeight;
+  const canvas = document.createElement('canvas'); canvas.className = 'gl'; canvas.setAttribute('aria-hidden', 'true');
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias:true }); } catch { return; } // keep the CSS fallback
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+
+  // The backdrop is a real opaque plane (not scene.background) so the transmission pass refracts it.
+  renderer.setClearColor('#E9EEF2', 1);
+  const scene = new THREE.Scene();
+  const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map:backgroundTexture(w, h), toneMapped:false }));
+  backdrop.position.z = -900; scene.add(backdrop);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  const cam = new THREE.OrthographicCamera(-w/2, w/2, h/2, -h/2, -2000, 2000); cam.position.z = 1000;
+  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-1, 2, 3); scene.add(key);
+
+  const sphere = new THREE.SphereGeometry(1, 96, 64), disc = new THREE.CircleGeometry(1, 64), quad = new THREE.PlaneGeometry(1, 1);
+  const items = [];
+  for (const [i, s] of specs.entries()) {
+    const group = new THREE.Group(); group.position.set(s.x - w/2, h/2 - s.y, 0); scene.add(group);
+
+    const shadow = new THREE.Mesh(quad, new THREE.MeshBasicMaterial({ map:shadowTex, transparent:true, depthWrite:false }));
+    shadow.scale.setScalar(s.r * 2.5); shadow.position.set(s.r*.12, -s.r*.42, -s.r*1.6); group.add(shadow);
+
+    const face = new THREE.Mesh(disc, new THREE.MeshBasicMaterial({ map:await discTexture(s), toneMapped:false }));
+    face.scale.setScalar(s.r * .4); group.add(face);
+
+    // Thick, slightly milky glass with a thin-film sheen, like the reference.
+    const glass = new THREE.Mesh(sphere, new THREE.MeshPhysicalMaterial({
+      color:0xffffff, transmission:1, thickness:.9, ior:1.45, roughness:.02, // thickness is local: three scales it by the mesh
+      attenuationColor:new THREE.Color('#e3ebf1'), attenuationDistance:s.r * 2.2,
+      clearcoat:1, clearcoatRoughness:.06, specularIntensity:1, envMapIntensity:1.25,
+      iridescence:.55, iridescenceIOR:1.3, iridescenceThicknessRange:[120, 420],
+    }));
+    glass.scale.setScalar(s.r); group.add(glass);
+    items.push({ group, base:group.position.y, phase:i * 1.7 });
+  }
+
+  app.prepend(canvas); app.classList.add('has-gl');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  app.addEventListener('pointermove', e => {
+    const b = app.getBoundingClientRect();
+    key.position.set((e.clientX - b.left) / b.width * 4 - 2, 2 - (e.clientY - b.top) / b.height * 2, 3);
+  });
+  const tick = t => {
+    for (const it of items) it.group.position.y = it.base + (still ? 0 : Math.sin(t / 1400 + it.phase) * 2.5);
+    renderer.render(scene, cam);
+    if (!still) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+document.querySelectorAll('[data-gl]').forEach(mount);
+</script>
+</body>
+</html>
