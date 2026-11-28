@@ -1,10 +1,15 @@
 import type { IconNode } from 'lucide'
 
+/** What sits on the disc: a Lucide line glyph, or a filled brand logo (Simple Icons, 24×24). */
+export type BubbleMark = { kind: 'glyph'; icon: IconNode } | { kind: 'brand'; path: string }
+
 export type BubbleVisual = {
   id: string
-  /** Fill colour of the disc under the glass, any CSS colour. */
+  /** Category hue for glyphs (fills the disc) or brand colour for logos (fills the mark). Hex. */
   color: string
-  icon: IconNode
+  mark: BubbleMark
+  /** Filtered out: the disc fades back toward the ground while the glass stays. */
+  dimmed?: boolean
 }
 
 /**
@@ -62,9 +67,10 @@ export function tint(hex: string, t: number): string {
 }
 
 /**
- * The disc that sits under each lens: a vivid radial fill with a white glyph.
- * The lens magnifies it by ~1.12, so 0.72 of the radius reads as ~0.8 on screen
- * and leaves a clear glass rim around it.
+ * The disc that sits under each lens. Categories get a vivid radial fill with a
+ * white glyph; brands get a white disc with their logo in its own colour, as the
+ * reference does. The lens magnifies by ~1.12, so 0.72 of the radius reads as
+ * ~0.8 on screen and leaves a clear glass rim around it.
  */
 export function paintDisc(visual: BubbleVisual, radiusPx: number): HTMLCanvasElement {
   const disc = radiusPx * 0.72
@@ -72,28 +78,47 @@ export function paintDisc(visual: BubbleVisual, radiusPx: number): HTMLCanvasEle
   const c = Object.assign(document.createElement('canvas'), { width: size, height: size })
   const g = c.getContext('2d')!
   const m = size / 2
+  const brand = visual.mark.kind === 'brand'
   const fill = g.createRadialGradient(m - disc * 0.3, m - disc * 0.35, disc * 0.1, m, m, disc)
-  fill.addColorStop(0, tint(visual.color, 0.28))
-  fill.addColorStop(1, visual.color)
+  fill.addColorStop(0, brand ? '#ffffff' : tint(visual.color, 0.28))
+  fill.addColorStop(1, brand ? '#eef2f5' : visual.color)
   g.fillStyle = fill
   g.beginPath()
   g.arc(m, m, disc, 0, Math.PI * 2)
   g.fill()
-  const glyph = disc * 0.92
-  drawIcon(g, visual.icon, m - glyph / 2, m - glyph / 2, glyph, '#fff')
+
+  if (visual.mark.kind === 'glyph') {
+    const glyph = disc * 0.92
+    drawIcon(g, visual.mark.icon, m - glyph / 2, m - glyph / 2, glyph, '#fff')
+  } else {
+    const logo = disc * 0.95
+    g.save()
+    g.translate(m - logo / 2, m - logo / 2)
+    g.scale(logo / 24, logo / 24)
+    g.fillStyle = visual.color
+    g.fill(new Path2D(visual.mark.path))
+    g.restore()
+  }
+
+  if (visual.dimmed) {
+    // Washing toward the ground colour works everywhere; ctx.filter is not universal yet.
+    g.globalCompositeOperation = 'source-atop'
+    g.fillStyle = 'rgba(226, 232, 238, 0.72)'
+    g.fillRect(0, 0, size, size)
+  }
   return c
 }
 
-/** Caches one disc per bubble and redraws it only when its on-screen size changes by a pixel. */
+/** Caches one disc per bubble and redraws it only when its size (to the pixel), colour or state changes. */
 export class DiscCache {
-  private cache = new Map<string, { r: number; color: string; canvas: HTMLCanvasElement }>()
+  private cache = new Map<string, { key: string; canvas: HTMLCanvasElement }>()
 
   get(visual: BubbleVisual, radiusPx: number): HTMLCanvasElement {
-    const r = Math.round(radiusPx)
+    const key = `${Math.round(radiusPx)}|${visual.color}|${visual.mark.kind}|${visual.dimmed ? 1 : 0}`
     const hit = this.cache.get(visual.id)
-    if (hit && hit.r === r && hit.color === visual.color) return hit.canvas
-    const canvas = paintDisc(visual, r)
-    this.cache.set(visual.id, { r, color: visual.color, canvas })
+    if (hit && hit.key === key) return hit.canvas
+    const canvas = paintDisc(visual, Math.round(radiusPx))
+    this.cache.set(visual.id, { key, canvas })
     return canvas
   }
 
