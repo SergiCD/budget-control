@@ -1,0 +1,15 @@
+node_modules
+dist
+*.local
+.DS_Store
+.vite
+coverage
+playwright-report
+test-results
+.taste-skill
+.playwright-cli
+# Frames pulled from the third-party reference video stay local.
+design/ref/
+
+# Local agent and editor settings
+.claude/
