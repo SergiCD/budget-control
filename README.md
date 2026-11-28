@@ -7,8 +7,9 @@ its bubble, and the whole cluster settles under real 2D physics.
 It is a portfolio piece first, but it is built to be used day to day: data
 lives on your device, nothing needs an account, and it will install as a PWA.
 
-> **Status:** phase 3 of 8 — home shows categories or subscriptions as glass
-> bubbles with filters, a live total and tab navigation. Category detail is next.
+> **Status:** phase 4 of 8 — tap a bubble and it glides into a detail screen
+> with its budget ring; budgets can be adjusted and subscriptions cancelled.
+> Adding expenses is next.
 > See [CHANGELOG.md](CHANGELOG.md).
 
 ## Stack

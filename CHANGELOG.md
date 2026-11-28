@@ -5,6 +5,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-11-28 · Phase 4: detail screens
+
+### Added
+- Tapping a bubble opens its detail. The same bubble glides to the middle and
+  grows while the others step back into soft, blurred blobs; going back reverses
+  it. Nothing is unmounted on the way: the stage keeps one world across routes.
+- A segmented progress ring around the focused bubble, drawing in from twelve
+  o'clock, with its figure at the end of the arc: budget used for a category,
+  share of all subscriptions for a subscription.
+- Category detail: budget, spend and a month-end projection once a week has
+  passed; adjust the budget in 10 € steps with a rolling figure; jump to the
+  category's movements.
+- Subscription detail: since when and how much; cancel with visible progress
+  (Cancelando… → Cancelada), then undo, or reactivate one already cancelled.
+  A cancelled paid plan keeps working until the day before its next charge.
+- Movimientos can be filtered by category (`?categoria=`).
+
+### Fixed
+- A held or focused bubble could be pushed by a large one: its "immovable" mass
+  was smaller than a big bubble's r².
+- A paint error could freeze the scene for good; the loop now recovers, and
+  nothing is painted below one pixel.
+
 ## [0.3.0] — 2026-11-28 · Phase 3: home screen
 
 ### Added

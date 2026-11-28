@@ -1,6 +1,6 @@
 {
   "name": "budget-control",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "A mobile-first expense and subscription tracker built around liquid-glass bubbles with physics.",
   "license": "MIT",

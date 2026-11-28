@@ -22,7 +22,9 @@ next charges, what counts as over budget. Keeping it free of React and storage
 means every rule is a plain function with a unit test next to it.
 
 `ui/` sits beside this stack rather than in it: generic components with no
-knowledge of expenses or categories.
+knowledge of expenses or categories. Writes go through `db/actions.ts`, small
+transactions that apply a domain function (`cancelSubscription`, …) to one
+record.
 
 ## Data flow
 
@@ -38,8 +40,9 @@ knowledge of expenses or categories.
 ## Screen state in the URL
 
 Anything a person would expect a link or the back button to keep lives in the
-search params, validated with Zod: on home, `?vista=categorias|suscripciones`
-and `?filtro=…`. Transient state — which bubble is selected — stays in the
+URL, validated with Zod: on home, `?vista=categorias|suscripciones` and
+`?filtro=…`; details at `/categorias/$id` and `/suscripciones/$id`; movements
+filtered with `?categoria=`. Transient state — which bubble is selected — stays in the
 component.
 
 ## Storage

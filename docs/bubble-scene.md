@@ -15,6 +15,26 @@ sized by what was spent, packed by physics and rendered as liquid glass.
 | `BubbleArea.tsx` | Placed by a screen to say "the cluster goes here". Measures itself and publishes. |
 | `BubbleStage.tsx` | Mounted once in the root layout. Owns the canvas, the loop and the accessible buttons. |
 
+## Focus: the detail screens
+
+A detail screen renders the same items as home with `focusId` set. The stage
+turns that into `setFocus`: the focused body springs to the centre of the area
+on a softer spring than a drag and grows to `focusRadius` (a third of the short
+side, at most 120 px); it counts as immovable, so the others are pushed out into
+a loose ring around it. Every other body eases `blur` from 0 to 1.
+
+Blur is drawn, not filtered. A blurred bubble is painted into the scene texture
+as a soft blob of its colour (a shadow cast by an off-canvas circle, because
+`shadowBlur` works in every browser and `ctx.filter` does not yet), and the
+shader receives a per-bubble glass weight of `1 − blur`, so the lens fades out
+as the blob fades in. The progress ring is plain SVG laid over the area by
+`<BubbleArea overlay>`.
+
+Scenes are owned: each `<BubbleArea>` publishes with its own id and may only
+clear its own scene. When you navigate from home to a detail, the detail's area
+publishes before home's cleanup runs; without ownership that cleanup would wipe
+the new scene.
+
 ## Why one persistent stage
 
 The canvas lives in `routes/__root.tsx`, outside any route. Screens only
