@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Budget Control — Liquid glass study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E9EEF2; --ink:#14171A; --ink-2:#3A4148; --muted:#5C656F; --hair:rgba(20,23,26,.10); --accent:#E5483B;
+  /* Vivid category set: full-chroma fills that sit under the glass. No violet. */
+  --c-home:#2E6BFF; --c-food:#FF6B1A; --c-fun:#FF2E63; --c-move:#00B894;
+  --c-subs:#00A8E8; --c-shop:#FFB300; --c-health:#7BC71F;
+  --blur:blur(22px) saturate(180%);
+}
+*{box-sizing:border-box} html,body{margin:0}
+body{font-family:"Host Grotesk",system-ui,sans-serif;color:var(--ink);background:#F6F8FA;-webkit-font-smoothing:antialiased}
+main{max-width:1200px;margin:0 auto;padding:56px 40px 80px;display:grid;grid-template-columns:1fr 360px;gap:64px;align-items:start}
+h1{font-size:44px;font-weight:500;letter-spacing:-.04em;line-height:1.05;margin:0 0 16px}
+.lead{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0 0 32px;max-width:58ch}
+h2{font-size:13px;font-weight:500;color:var(--muted);margin:32px 0 12px}
+.pal{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.pal div{font-size:13px;font-weight:500;text-align:center}
+.pal i{display:block;aspect-ratio:1;border-radius:50%;margin-bottom:8px;box-shadow:inset 0 0 0 1px rgba(20,23,26,.06)}
+.pal.old i{opacity:1}
+.pal code{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}
+ul.notes{margin:8px 0 0;padding-left:18px;font-size:16px;line-height:1.6;color:var(--ink-2)} ul.notes li{margin-bottom:6px}
+
+.phone{width:360px;height:760px;border-radius:52px;padding:10px;background:#101214;box-shadow:0 40px 80px -40px rgba(20,23,26,.5);position:sticky;top:40px}
+.app{position:relative;height:100%;border-radius:42px;overflow:hidden;background:var(--bg);touch-action:none;user-select:none}
+.app canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ui{position:relative;z-index:1;pointer-events:none}
+.ui *{pointer-events:auto}
+.island{position:absolute;top:10px;left:50%;translate:-50% 0;width:112px;height:32px;border-radius:20px;background:#101214;z-index:2}
+.status{display:flex;justify-content:space-between;padding:16px 28px 0;font-size:15px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 22px 0}
+.label{font-size:13px;color:var(--muted);font-weight:500}
+.total{font-size:38px;font-weight:500;letter-spacing:-.035em;line-height:1.1;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.context{font-size:15px;color:var(--ink-2);line-height:1.4;max-width:24ch;margin:0}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.38));backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 0 rgba(255,255,255,.95), 0 1px 2px rgba(20,23,26,.05), 0 12px 30px -12px rgba(20,23,26,.22)}
+.pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;height:36px;padding:0 14px;border-radius:999px;border:0;font:500 14px "Host Grotesk",system-ui;color:var(--ink);cursor:pointer;transition:transform .2s cubic-bezier(.32,.72,0,1)}
+.pill:hover{transform:translateY(-1px)} .pill:active{transform:scale(.96)}
+.pill:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hint{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-size:13px;color:var(--muted);z-index:1;pointer-events:none}
+@media (max-width:900px){main{grid-template-columns:1fr}.phone{position:static;margin:0 auto}}
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>Cristal líquido,<br>colores vivos.</h1>
+    <p class="lead">Las burbujas pasan a ser lentes de cristal líquido en 2D, partiendo del bloque Glass bubble de Bencho (MIT). Debajo de cada lente hay un disco de color intenso con su icono: el cristal lo aumenta en el centro, lo curva hacia el borde y separa un poco los colores en el filo. La física es 2D. Arrastra una burbuja y suéltala, o pulsa «Añadir» para ver cómo crece Ocio y empuja a las demás.</p>
+
+    <h2>Categorías · antes</h2>
+    <div class="pal old">
+      <div><i style="background:#3F74D6"></i>Hogar</div><div><i style="background:#EA7A2E"></i>Comida</div>
+      <div><i style="background:#DB3F6A"></i>Ocio</div><div><i style="background:#159C8A"></i>Transporte</div>
+      <div><i style="background:#5E738C"></i>Suscr.</div><div><i style="background:#D39A12"></i>Compras</div>
+      <div><i style="background:#2FA75E"></i>Salud</div>
+    </div>
+    <h2>Categorías · ahora</h2>
+    <div class="pal">
+      <div><i style="background:var(--c-home)"></i>Hogar<code>#2E6BFF</code></div>
+      <div><i style="background:var(--c-food)"></i>Comida<code>#FF6B1A</code></div>
+      <div><i style="background:var(--c-fun)"></i>Ocio<code>#FF2E63</code></div>
+      <div><i style="background:var(--c-move)"></i>Transporte<code>#00B894</code></div>
+      <div><i style="background:var(--c-subs)"></i>Suscr.<code>#00A8E8</code></div>
+      <div><i style="background:var(--c-shop)"></i>Compras<code>#FFB300</code></div>
+      <div><i style="background:var(--c-health)"></i>Salud<code>#7BC71F</code></div>
+    </div>
+
+    <h2>Qué tomaríamos de Bencho (bloques gratuitos, MIT)</h2>
+    <ul class="notes">
+      <li><b>Glass bubble</b>: el shader de la lente, ampliado a varias burbujas con física.</li>
+      <li><b>Rolling counter</b>: el total, que rueda como un cuentakilómetros al cambiar de Ahora a Ideal.</li>
+      <li><b>Liquid toggle</b> y <b>Magnifying dock</b>: el selector Ahora/Ideal y la barra inferior.</li>
+      <li><b>Stacked bars</b> y <b>Context meter</b>: el gasto por días y el reparto del presupuesto.</li>
+      <li><b>Slide to confirm</b> y <b>Toast stack</b>: cancelar una suscripción y confirmar acciones.</li>
+    </ul>
+  </section>
+
+  <div class="phone"><div class="app" id="app">
+    <div class="island"></div>
+    <div class="ui">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div>
+          <div class="label">Gastado en noviembre</div>
+          <div class="total" id="total">1.502 €</div>
+          <p class="context">Ocio va un 12 % por encima de lo habitual.</p>
+        </div>
+        <button class="pill glass" id="add">+ Añadir</button>
+      </div>
+    </div>
+    <div class="hint">Arrastra y suelta una burbuja</div>
+  </div></div>
+</main>
+
+<script>
+/* Lucide glyphs (ISC), 24x24. Circles are [cx, cy, r]. */
+const GLYPHS = {
+  home:{ d:['M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8','M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'] },
+  food:{ d:['M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12'], c:[[8,21,1],[19,21,1]] },
+  move:{ d:['M8 6v6','M15 6v6','M2 12h19.6','M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3','M9 18h5'], c:[[7,18,2],[16,18,2]] },
+  fun:{ d:['M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z','M13 5v2','M13 17v2','M13 11v2'] },
+  health:{ d:['M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'] },
+  shop:{ d:['M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z','M3 6h18','M16 10a4 4 0 0 1-8 0'] },
+  subs:{ d:['M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8','M3 3v5h5','M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16','M16 16h5v5'] },
+};
+
+const CATS = [
+  { id:'home',   hue:'#2E6BFF', amount:620 },
+  { id:'food',   hue:'#FF6B1A', amount:312 },
+  { id:'fun',    hue:'#FF2E63', amount:185 },
+  { id:'move',   hue:'#00B894', amount:140 },
+  { id:'subs',   hue:'#00A8E8', amount:79  },
+  { id:'shop',   hue:'#FFB300', amount:64  },
+  { id:'health', hue:'#7BC71F', amount:38  },
+];
+// A floor keeps small spends tappable; above it, radius grows with the square root so area tracks money.
+const radiusFor = amount => 14 + 2 * Math.sqrt(amount);
+
+/* ── The lens shader ──────────────────────────────────────
+   Adapted from Bencho's Glass bubble (MIT, Lorenzo Cabra): the scene
+   under the glass is a texture, and every pixel asks a signed distance
+   field how far it is from the nearest bubble's edge. Near the rim it
+   samples outward along the normal, so the colour underneath curves
+   into the edge; the middle only magnifies. Extended here to N bubbles
+   that stretch along their own velocity. */
+const VERT = `attribute vec2 pos; varying vec2 vUv;
+void main(){ vUv = vec2(pos.x*.5+.5, .5-pos.y*.5); gl_Position = vec4(pos,0.,1.); }`;
+const MAX = 12;
+const FRAG = `precision highp float;
+uniform sampler2D tex; uniform vec2 res; uniform int n;
+uniform vec4 B[${MAX}];   // x, y, radius, stretch (device px)
+uniform vec2 D[${MAX}];   // unit direction of travel
+varying vec2 vUv;
+vec4 read(vec2 p){ return texture2D(tex, clamp(p/res, 0., 1.)); }
+// Ellipse-ish distance: long along travel, thinner across, same volume.
+float body(vec2 p, vec4 b, vec2 d){
+  vec2 q = p - b.xy; vec2 t = vec2(dot(q,d), dot(q, vec2(-d.y,d.x)));
+  vec2 ax = b.z * vec2(1. + b.w, 1. - b.w*.5);
+  return (length(t/ax) - 1.) * min(ax.x, ax.y);
+}
+void main(){
+  vec2 p = vUv * res;
+  float d = 1e5, sh = 0.; vec4 nb = vec4(0.); vec2 nd = vec2(1.,0.);
+  for (int i = 0; i < ${MAX}; i++){
+    if (i >= n) break;
+    float di = body(p, B[i], D[i]);
+    if (di < d){ d = di; nb = B[i]; nd = D[i]; }
+    // contact shadow: soft, a little below, wider for bigger bubbles
+    float ds = body(p - vec2(0., B[i].z*.16), B[i], D[i]);
+    sh = max(sh, (1. - smoothstep(-B[i].z*.25, B[i].z*.38, ds)) * .2);
+  }
+  vec4 col = read(p);
+  if (d > 0.) col.rgb *= 1. - sh;
+  if (d < 1.){
+    float e = 1.5;
+    vec2 nrm = normalize(vec2(body(p+vec2(e,0.),nb,nd) - body(p-vec2(e,0.),nb,nd),
+                              body(p+vec2(0.,e),nb,nd) - body(p-vec2(0.,e),nb,nd)) + 1e-5);
+    float bevel = max(10., nb.z*.42);
+    float t = clamp(-d/bevel, 0., 1.);
+    float edge = pow(1. - t, 2.4);
+    vec2 mag = nb.xy + (p - nb.xy)/1.12;
+    vec2 off = nrm * edge * bevel * 1.15;
+    vec2 q = mag + off;
+    vec4 mid = read(q);
+    vec4 g = vec4(read(q + off*.28).r, mid.g, read(q - off*.28).b, 1.);
+    // a breath of milk in the glass so it reads on a pale ground
+    g.rgb = mix(g.rgb, vec3(1.), .04 + .16*edge);
+    vec2 L = normalize(vec2(-.55, -.85));
+    float rim = smoothstep(0., 1.8, -d) * (1. - smoothstep(1.8, 5., -d));
+    float lit = max(dot(nrm, L), 0.), far = max(dot(nrm, -L), 0.);
+    // the specular catch: a soft spot up-left inside the dome
+    float spec = pow(max(0., 1. - length((p - nb.xy)/nb.z - vec2(-.38,-.42))/.32), 2.) * .55;
+    g.rgb += rim*(.2 + .8*lit) + rim*far*.28 + edge*.05 + spec;
+    col = mix(col, clamp(g, 0., 1.), 1. - smoothstep(-.6, .6, d));
+  }
+  gl_FragColor = vec4(col.rgb, 1.);
+}`;
+
+const app = document.getElementById('app');
+const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); app.prepend(canvas);
+const DPR = Math.min(2, devicePixelRatio || 1);
+const W = app.clientWidth, H = app.clientHeight;
+canvas.width = W * DPR; canvas.height = H * DPR;
+const gl = canvas.getContext('webgl', { antialias:true });
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function compile(){
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+  const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(p); return p;
+}
+const prog = compile(); gl.useProgram(prog);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'pos'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+const U = name => gl.getUniformLocation(prog, name);
+
+/* ── The scene under the glass, painted in 2D each frame ── */
+const page = Object.assign(document.createElement('canvas'), { width:canvas.width, height:canvas.height });
+const pc = page.getContext('2d');
+const ground = (() => {
+  const c = Object.assign(document.createElement('canvas'), { width:canvas.width, height:canvas.height }), g = c.getContext('2d');
+  const gr = g.createRadialGradient(c.width*.5, c.height*.5, 0, c.width*.5, c.height*.5, c.height*.7);
+  gr.addColorStop(0, '#F2F5F8'); gr.addColorStop(.6, '#E9EEF2'); gr.addColorStop(1, '#DCE3EA');
+  g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); return c;
+})();
+
+// One sprite per category: a vivid disc with a white glyph, redrawn only when its radius changes.
+function sprite(b){
+  const R = Math.round(b.r * DPR);
+  if (b.sprite && b.spriteR === R) return b.sprite;
+  const disc = R * .72, S = Math.ceil(disc * 2) + 4, c = Object.assign(document.createElement('canvas'), { width:S, height:S }), g = c.getContext('2d');
+  const m = S / 2, gr = g.createRadialGradient(m - disc*.3, m - disc*.35, disc*.1, m, m, disc);
+  gr.addColorStop(0, shade(b.hue, .28)); gr.addColorStop(1, b.hue);
+  g.fillStyle = gr; g.beginPath(); g.arc(m, m, disc, 0, Math.PI*2); g.fill();
+  const G = GLYPHS[b.id], gs = disc * .92;
+  g.translate(m - gs/2, m - gs/2); g.scale(gs/24, gs/24);
+  g.strokeStyle = '#fff'; g.lineWidth = 2.2; g.lineCap = g.lineJoin = 'round';
+  G.d.forEach(d => g.stroke(new Path2D(d)));
+  (G.c || []).forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.stroke(); });
+  b.sprite = c; b.spriteR = R; return c;
+}
+function shade(hex, t){ // lighten towards white by t
+  const n = parseInt(hex.slice(1), 16), c = [n>>16, (n>>8)&255, n&255];
+  return `rgb(${c.map(v => Math.round(v + (255 - v) * t)).join(',')})`;
+}
+
+/* ── Physics: a soft attractor plus circle collisions ──────
+   A stand-in for Rapier 2D with the same feel: no gravity, every body
+   is pulled toward the cluster's centre, overlaps are pushed apart by
+   mass, and a dragged body follows the finger on a spring. */
+const CX = W / 2, CY = 400;
+const bodies = CATS.map((c, i) => {
+  const a = i * 2.4, r = radiusFor(c.amount);
+  return { ...c, r, target:r, x:CX + Math.cos(a) * 140, y:CY + Math.sin(a) * 140, vx:0, vy:0 };
+});
+let grab = null, raf = 0;
+
+function step(dt){
+  for (const b of bodies){
+    b.r += (b.target - b.r) * Math.min(1, .12 * dt);
+    if (b === grab?.b){
+      b.vx = (b.vx + (grab.x - b.x) * .22 * dt) * Math.pow(.66, dt);
+      b.vy = (b.vy + (grab.y - b.y) * .22 * dt) * Math.pow(.66, dt);
+    } else {
+      b.vx = (b.vx + (CX - b.x) * .0016 * dt) * Math.pow(.9, dt);
+      b.vy = (b.vy + (CY - b.y) * .0016 * dt) * Math.pow(.9, dt);
+    }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+  }
+  for (let k = 0; k < 3; k++) for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++){
+    const a = bodies[i], b = bodies[j], dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || .01, min = a.r + b.r + 3;
+    if (dist >= min) continue;
+    const nx = dx / dist, ny = dy / dist, over = min - dist;
+    const ma = a === grab?.b ? 1e3 : a.r * a.r, mb = b === grab?.b ? 1e3 : b.r * b.r, ta = mb / (ma + mb), tb = ma / (ma + mb);
+    a.x -= nx * over * ta; a.y -= ny * over * ta; b.x += nx * over * tb; b.y += ny * over * tb;
+    const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    if (rel < 0){ const imp = rel * 1.3; a.vx += nx * imp * ta; a.vy += ny * imp * ta; b.vx -= nx * imp * tb; b.vy -= ny * imp * tb; }
+  }
+  for (const b of bodies){ // keep them on screen, below the header
+    b.x = Math.min(W - b.r - 6, Math.max(b.r + 6, b.x));
+    b.y = Math.min(H - b.r - 70, Math.max(b.r + 190, b.y));
+  }
+}
+
+function draw(){
+  pc.drawImage(ground, 0, 0);
+  for (const b of bodies){ const s = sprite(b); pc.drawImage(s, b.x * DPR - s.width/2, b.y * DPR - s.height/2); }
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, page);
+  const Bv = new Float32Array(MAX * 4), Dv = new Float32Array(MAX * 2);
+  bodies.forEach((b, i) => {
+    const sp = Math.hypot(b.vx, b.vy), st = still ? 0 : Math.min(.16, sp * .014);
+    Bv.set([b.x * DPR, b.y * DPR, b.r * DPR, st], i * 4);
+    Dv.set(sp > .01 ? [b.vx / sp, b.vy / sp] : [1, 0], i * 2);
+  });
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.uniform2f(U('res'), canvas.width, canvas.height);
+  gl.uniform1i(U('n'), bodies.length);
+  gl.uniform4fv(U('B'), Bv); gl.uniform2fv(U('D'), Dv);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+// Frames, not milliseconds; the loop parks itself once everything has settled.
+function run(){
+  if (raf) return;
+  let prev = 0;
+  const tick = t => {
+    const dt = prev ? Math.min(2.5, (t - prev) / 16.67) : 1; prev = t;
+    step(dt); draw();
+    const moving = grab || bodies.some(b => Math.abs(b.vx) + Math.abs(b.vy) > .02 || Math.abs(b.target - b.r) > .05);
+    raf = moving ? requestAnimationFrame(tick) : 0;
+  };
+  raf = requestAnimationFrame(tick);
+}
+if (still){ for (let i = 0; i < 600; i++) step(1); draw(); } else run();
+
+const local = e => { const r = app.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; };
+app.addEventListener('pointerdown', e => {
+  if (e.target.closest('button')) return;
+  const p = local(e), b = bodies.find(b => Math.hypot(p.x - b.x, p.y - b.y) < b.r);
+  if (!b) return;
+  grab = { b, ...p }; app.setPointerCapture(e.pointerId); run();
+});
+app.addEventListener('pointermove', e => { if (grab) Object.assign(grab, local(e)); });
+const drop = () => { grab = null; };
+app.addEventListener('pointerup', drop); app.addEventListener('pointercancel', drop);
+
+// Demo of a new expense: Ocio grows by 40 € and the cluster makes room.
+const fmt = new Intl.NumberFormat('es-ES', { style:'currency', currency:'EUR', maximumFractionDigits:0 });
+document.getElementById('add').addEventListener('click', () => {
+  const fun = bodies.find(b => b.id === 'fun');
+  fun.amount += 40; fun.target = radiusFor(fun.amount);
+  document.getElementById('total').textContent = fmt.format(bodies.reduce((s, b) => s + b.amount, 0));
+  run();
+});
+</script>
+</body>
+</html>
