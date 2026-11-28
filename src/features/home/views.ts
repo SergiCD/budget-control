@@ -3,7 +3,6 @@ import {
   categoryFlags,
   formatEUR,
   monthlyEquivalent,
-  relativeDay,
   subscriptionFlags,
   subscriptionsMonthlyTotal,
   type Cents,
@@ -26,8 +25,6 @@ export type HomeView = {
   total: Cents
   items: BubbleItem[]
   chips: Chip[]
-  /** The sentence for a selected bubble, or null if the id is not in this view. */
-  describe: (id: string) => string | null
 }
 
 const MAX_DOTS = 3
@@ -64,22 +61,18 @@ export function categoriesView(data: MonthData, filter: string | undefined, mont
       chip('sobre', 'Sobre presupuesto', rows.filter(matches.sobre!)),
       chip('cerca', 'Cerca del límite', rows.filter(matches.cerca!)),
     ].filter((c) => c.count > 0),
-    describe: (id) => {
-      const r = rows.find((x) => x.c.id === id)
-      if (!r) return null
-      const { progress: p } = r
-      if (p.ratio === null) return `${r.c.name}: ${formatEUR(r.spentCents)} este mes.`
-      const tail = p.over ? `te has pasado ${formatEUR(p.spentCents - p.budgetCents, { whole: true })}` : `${Math.round(p.ratio * 100)} %`
-      return `${r.c.name}: ${formatEUR(r.spentCents, { whole: true })} de ${formatEUR(p.budgetCents, { whole: true })} · ${tail}`
-    },
   }
 }
 
-/** Live subscriptions, sized by what they cost per month. */
-export function subscriptionsView(data: MonthData, filter: string | undefined): HomeView {
+/**
+ * Live subscriptions, sized by what they cost per month. `keep` holds on to one
+ * subscription even once cancelled, greyed out, so a detail screen does not lose
+ * its own bubble the moment you cancel it.
+ */
+export function subscriptionsView(data: MonthData, filter: string | undefined, keep?: string): HomeView {
   const byId = new Map(data.categories.map((c) => [c.id, c]))
   const rows = data.subscriptions
-    .filter((s) => s.status !== 'cancelled')
+    .filter((s) => s.status !== 'cancelled' || s.id === keep)
     .map((s) => {
       const b = brand(s.brand)
       const cat = byId.get(s.categoryId)
@@ -102,7 +95,7 @@ export function subscriptionsView(data: MonthData, filter: string | undefined): 
         id: r.s.id,
         color: r.color,
         mark: r.b ? { kind: 'brand', path: r.b.path } : { kind: 'glyph', icon: categoryIcon(r.cat?.icon ?? 'refresh-cw') },
-        dimmed: active ? !active(r) : false,
+        dimmed: r.flags.cancelled || (active ? !active(r) : false),
       },
       amount: r.monthly,
       label: `${r.s.name}, ${formatEUR(r.monthly)} al mes`,
@@ -112,15 +105,5 @@ export function subscriptionsView(data: MonthData, filter: string | undefined): 
       chip('pruebas', 'Pruebas', rows.filter(matches.pruebas!)),
       chip('sin-uso', 'Sin uso', rows.filter(matches['sin-uso']!)),
     ].filter((c) => c.count > 0),
-    describe: (id) => {
-      const r = rows.find((x) => x.s.id === id)
-      if (!r) return null
-      const { s } = r
-      if (s.status === 'trial' && s.trialEndsAt) {
-        return `${s.name}: gratis hasta ${relativeDay(data.today, s.trialEndsAt)}, luego ${formatEUR(s.amountCents)} al mes.`
-      }
-      const price = s.cadence === 'monthly' ? `${formatEUR(s.amountCents)} al mes` : s.cadence === 'yearly' ? `${formatEUR(s.amountCents)} al año` : `${formatEUR(s.amountCents)} a la semana`
-      return `${s.name}: ${price} · se renueva ${relativeDay(data.today, s.nextChargeAt)}.`
-    },
   }
 }

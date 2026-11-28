@@ -1,10 +1,15 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
+import { X } from 'lucide-react'
 import { useMemo } from 'react'
+import { z } from 'zod'
 import { formatEUR, monthOf, parseISODate } from '@/domain'
 import { useMonthData } from '@/features/home/useMonthData'
 import { CATEGORY_COLORS } from '@/ui/categories'
 
+const searchSchema = z.object({ categoria: z.string().optional().catch(undefined) })
+
 export const Route = createFileRoute('/movimientos')({
+  validateSearch: (search) => searchSchema.parse(search),
   component: Transactions,
 })
 
@@ -12,19 +17,32 @@ const dayLabel = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numer
 
 /** This month's expenses by day. Search, editing and older months arrive in phase 7. */
 function Transactions() {
+  const { categoria } = Route.useSearch()
   const { expenses, categories, month, ready } = useMonthData()
   const byId = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories])
+  const only = categoria ? byId.get(categoria) : undefined
   const days = useMemo(() => {
     const groups = new Map<string, typeof expenses>()
-    for (const e of [...expenses].filter((e) => monthOf(e.date) === month).sort((a, b) => b.date.localeCompare(a.date))) {
+    const shown = expenses.filter((e) => monthOf(e.date) === month && (!categoria || e.categoryId === categoria))
+    for (const e of shown.sort((a, b) => b.date.localeCompare(a.date))) {
       groups.set(e.date, [...(groups.get(e.date) ?? []), e])
     }
     return [...groups]
-  }, [expenses, month])
+  }, [expenses, month, categoria])
 
   return (
     <main className="mx-auto max-w-[480px] px-[22px] pb-32 pt-[max(24px,env(safe-area-inset-top))]">
       <h1 className="text-title font-medium tracking-[-0.03em]">Movimientos</h1>
+      {only && (
+        <Link
+          to="/movimientos"
+          aria-label={`Quitar el filtro ${only.name}`}
+          className="glass mt-3 inline-flex h-9 items-center gap-1.5 rounded-pill pl-3.5 pr-2.5 text-[14px] font-medium"
+        >
+          {only.name}
+          <X aria-hidden="true" className="size-4 text-muted" />
+        </Link>
+      )}
       {ready && days.length === 0 && <p className="mt-4 text-body text-ink-2">Aún no hay gastos este mes.</p>}
       {days.map(([date, list]) => {
         const { y, m, d } = parseISODate(date)
