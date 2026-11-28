@@ -7,8 +7,8 @@ its bubble, and the whole cluster settles under real 2D physics.
 It is a portfolio piece first, but it is built to be used day to day: data
 lives on your device, nothing needs an account, and it will install as a PWA.
 
-> **Status:** phase 2 of 8 — the bubble scene works on real data with physics
-> and liquid glass. Category detail and the bottom bar come next.
+> **Status:** phase 3 of 8 — home shows categories or subscriptions as glass
+> bubbles with filters, a live total and tab navigation. Category detail is next.
 > See [CHANGELOG.md](CHANGELOG.md).
 
 ## Stack
@@ -62,7 +62,8 @@ More detail in [docs/architecture.md](docs/architecture.md) and
 
 - Interface blocks and the glass lens technique: [Bencho](https://bencho.dev)
   by Lorenzo Cabra, MIT. See [THIRD_PARTY.md](THIRD_PARTY.md).
-- Icons: [Lucide](https://lucide.dev), ISC.
+- Icons: [Lucide](https://lucide.dev), ISC. Brand logos: [Simple Icons](https://simpleicons.org), CC0;
+  each logo remains a trademark of its owner.
 - Visual reference: a subscription-manager concept shared on X; no assets from
   it are included in this repository.
 

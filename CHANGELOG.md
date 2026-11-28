@@ -5,6 +5,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-11-28 · Phase 3: home screen
+
+### Added
+- Home switches between **Categorías** (this month's spend) and **Suscripciones**
+  (what each costs per month), kept in the URL as `?vista=`.
+- Subscription bubbles show the brand's real logo (Simple Icons) on a white disc.
+- Filter chips under the cluster — over budget and near the limit; renewing this
+  week, trials and unused — fade the bubbles that don't match (`?filtro=`).
+- A context line under the total picks the most urgent thing: an ending trial,
+  a blown budget, an imminent renewal, or what is left for the month.
+- The total rolls like an odometer when it changes (technique from Bencho's
+  Rolling counter).
+- Glass tab bar with first versions of **Calendario** (next 30 days of charges
+  and trial ends) and **Movimientos** (this month's expenses by day).
+
+### Notes
+- "Añadir" (phase 5) and the Ahora / Ideal switch (phase 6) are left out until
+  they work, rather than shown disabled.
+
 ## [0.2.0] — 2026-11-28 · Phase 2: bubble scene
 
 ### Added

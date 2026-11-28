@@ -9,7 +9,7 @@ sized by what was spent, packed by physics and rendered as liquid glass.
 | --- | --- |
 | `layout.ts` | Amount → radius. Area tracks money (`r ∝ √amount`), the cluster is scaled to cover 30 % of its box, and nothing drops below a 44 px tap target. |
 | `physics.ts` | A small 2D world: attraction to the centre, overlap resolution, a spring for the dragged bubble. Pure TypeScript, unit-tested. |
-| `sprites.ts` | Paints the disc under each lens — vivid fill and white Lucide glyph — and caches it per size. |
+| `sprites.ts` | Paints the disc under each lens and caches it per size and state: a vivid fill with a white Lucide glyph for categories, a white disc with the brand's own logo for subscriptions. A dimmed disc (filtered out) is washed toward the ground while its glass stays. |
 | `renderer.ts` | `LensRenderer` (WebGL shader) and `FlatRenderer` (Canvas 2D fallback). |
 | `store.ts` | Zustand store: what to draw, where, and who to tell on selection. |
 | `BubbleArea.tsx` | Placed by a screen to say "the cluster goes here". Measures itself and publishes. |

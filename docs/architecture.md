@@ -35,6 +35,13 @@ knowledge of expenses or categories.
    from those rows by `domain` functions during render. They are cheap at
    personal-finance volumes and never go stale because they are never stored.
 
+## Screen state in the URL
+
+Anything a person would expect a link or the back button to keep lives in the
+search params, validated with Zod: on home, `?vista=categorias|suscripciones`
+and `?filtro=…`. Transient state — which bubble is selected — stays in the
+component.
+
 ## Storage
 
 IndexedDB through Dexie. Schema changes are new `version()` calls in
