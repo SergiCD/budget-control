@@ -22,12 +22,14 @@ describe('parseEuroInput', () => {
     ['1.234,56', 123456],
     ['1,234.56', 123456],
     ['1.234.567', 123456700],
+    ['1.500', 150000],
+    ['100.000', 10000000],
     [' 9,99 € ', 999],
   ])('parses %j', (raw, cents) => {
     expect(parseEuroInput(raw)).toBe(cents)
   })
 
-  it.each(['', '0', '-5', 'abc', '12,345', '1,2,3'])('rejects %j', (raw) => {
+  it.each(['', '0', '-5', 'abc', '12,345', '1,2,3', '12.345.6', '1234.567'])('rejects %j', (raw) => {
     expect(parseEuroInput(raw)).toBeNull()
   })
 })
