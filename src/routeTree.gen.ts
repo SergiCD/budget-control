@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CalendarioRouteImport } from './routes/calendario'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as MovimientosRouteImport } from './routes/movimientos'
+import { Route as CategoriasIdRouteImport } from './routes/categorias/$id'
+import { Route as SuscripcionesIdRouteImport } from './routes/suscripciones/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +36,32 @@ const MovimientosRoute = MovimientosRouteImport.update({
   path: '/movimientos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CategoriasIdRoute = CategoriasIdRouteImport.update({
+  id: '/categorias/$id',
+  path: '/categorias/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuscripcionesIdRoute = SuscripcionesIdRouteImport.update({
+  id: '/suscripciones/$id',
+  path: '/suscripciones/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/calendario': typeof CalendarioRoute
   '/lab': typeof LabRoute
   '/movimientos': typeof MovimientosRoute
+  '/categorias/$id': typeof CategoriasIdRoute
+  '/suscripciones/$id': typeof SuscripcionesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/calendario': typeof CalendarioRoute
   '/lab': typeof LabRoute
   '/movimientos': typeof MovimientosRoute
+  '/categorias/$id': typeof CategoriasIdRoute
+  '/suscripciones/$id': typeof SuscripcionesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +69,34 @@ export interface FileRoutesById {
   '/calendario': typeof CalendarioRoute
   '/lab': typeof LabRoute
   '/movimientos': typeof MovimientosRoute
+  '/categorias/$id': typeof CategoriasIdRoute
+  '/suscripciones/$id': typeof SuscripcionesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/calendario' | '/lab' | '/movimientos'
+  fullPaths:
+    | '/'
+    | '/calendario'
+    | '/lab'
+    | '/movimientos'
+    | '/categorias/$id'
+    | '/suscripciones/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/calendario' | '/lab' | '/movimientos'
-  id: '__root__' | '/' | '/calendario' | '/lab' | '/movimientos'
+  to:
+    | '/'
+    | '/calendario'
+    | '/lab'
+    | '/movimientos'
+    | '/categorias/$id'
+    | '/suscripciones/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/calendario'
+    | '/lab'
+    | '/movimientos'
+    | '/categorias/$id'
+    | '/suscripciones/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +104,8 @@ export interface RootRouteChildren {
   CalendarioRoute: typeof CalendarioRoute
   LabRoute: typeof LabRoute
   MovimientosRoute: typeof MovimientosRoute
+  CategoriasIdRoute: typeof CategoriasIdRoute
+  SuscripcionesIdRoute: typeof SuscripcionesIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +138,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MovimientosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/categorias/$id': {
+      id: '/categorias/$id'
+      path: '/categorias/$id'
+      fullPath: '/categorias/$id'
+      preLoaderRoute: typeof CategoriasIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/suscripciones/$id': {
+      id: '/suscripciones/$id'
+      path: '/suscripciones/$id'
+      fullPath: '/suscripciones/$id'
+      preLoaderRoute: typeof SuscripcionesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +160,8 @@ const rootRouteChildren: RootRouteChildren = {
   CalendarioRoute: CalendarioRoute,
   LabRoute: LabRoute,
   MovimientosRoute: MovimientosRoute,
+  CategoriasIdRoute: CategoriasIdRoute,
+  SuscripcionesIdRoute: SuscripcionesIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

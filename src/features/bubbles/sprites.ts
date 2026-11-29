@@ -17,7 +17,14 @@ export type BubbleVisual = {
  * made of a handful of SVG primitives, so translating them to Path2D keeps the
  * drawing synchronous (no image decode) and crisp at any size.
  */
-export function drawIcon(g: CanvasRenderingContext2D, icon: IconNode, x: number, y: number, size: number, color: string) {
+export function drawIcon(
+  g: CanvasRenderingContext2D,
+  icon: IconNode,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+) {
   g.save()
   g.translate(x, y)
   g.scale(size / 24, size / 24)
@@ -48,7 +55,10 @@ export function drawIcon(g: CanvasRenderingContext2D, icon: IconNode, x: number,
         break
       case 'polyline':
       case 'polygon': {
-        const pts = String(a.points).trim().split(/[\s,]+/).map(Number)
+        const pts = String(a.points)
+          .trim()
+          .split(/[\s,]+/)
+          .map(Number)
         pts.forEach((v, i) => i % 2 === 0 && (i === 0 ? p.moveTo(v, pts[i + 1]!) : p.lineTo(v, pts[i + 1]!)))
         if (tag === 'polygon') p.closePath()
         break
@@ -109,9 +119,40 @@ export function paintDisc(visual: BubbleVisual, radiusPx: number): HTMLCanvasEle
   return c
 }
 
-/** Caches one disc per bubble and redraws it only when its size (to the pixel), colour or state changes. */
+/**
+ * A bubble out of focus: a soft, pale blob of its colour with no glass, like the
+ * background bubbles in the reference. Drawn with a shadow offset from an
+ * off-canvas shape, because shadowBlur works in every browser and ctx.filter
+ * does not yet.
+ */
+export function paintBlob(visual: BubbleVisual, radiusPx: number): HTMLCanvasElement {
+  const blur = radiusPx * 0.45
+  const size = Math.max(1, Math.ceil((radiusPx + blur) * 2))
+  const c = Object.assign(document.createElement('canvas'), { width: size, height: size })
+  const g = c.getContext('2d')!
+  const away = size * 4
+  g.shadowColor = tint(visual.color, visual.mark.kind === 'brand' ? 0.55 : 0.45)
+  g.shadowBlur = blur
+  g.shadowOffsetX = away
+  g.beginPath()
+  g.arc(size / 2 - away, size / 2, radiusPx * 0.78, 0, Math.PI * 2)
+  g.fill()
+  return c
+}
+
+/** Caches one disc and one blob per bubble, redrawn only when size (to the pixel), colour or state changes. */
 export class DiscCache {
   private cache = new Map<string, { key: string; canvas: HTMLCanvasElement }>()
+
+  blob(visual: BubbleVisual, radiusPx: number): HTMLCanvasElement {
+    const id = `${visual.id}#blob`
+    const key = `${Math.round(radiusPx / 4)}|${visual.color}` // blobs are soft; redraw every 4 px is plenty
+    const hit = this.cache.get(id)
+    if (hit && hit.key === key) return hit.canvas
+    const canvas = paintBlob(visual, Math.round(radiusPx))
+    this.cache.set(id, { key, canvas })
+    return canvas
+  }
 
   get(visual: BubbleVisual, radiusPx: number): HTMLCanvasElement {
     const key = `${Math.round(radiusPx)}|${visual.color}|${visual.mark.kind}|${visual.dimmed ? 1 : 0}`
@@ -123,6 +164,6 @@ export class DiscCache {
   }
 
   prune(ids: Set<string>) {
-    for (const id of this.cache.keys()) if (!ids.has(id)) this.cache.delete(id)
+    for (const id of this.cache.keys()) if (!ids.has(id.replace(/#blob$/, ''))) this.cache.delete(id)
   }
 }

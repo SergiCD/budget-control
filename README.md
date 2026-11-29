@@ -7,20 +7,21 @@ its bubble, and the whole cluster settles under real 2D physics.
 It is a portfolio piece first, but it is built to be used day to day: data
 lives on your device, nothing needs an account, and it will install as a PWA.
 
-> **Status:** phase 3 of 8 — home shows categories or subscriptions as glass
-> bubbles with filters, a live total and tab navigation. Category detail is next.
+> **Status:** phase 4 of 8 — tap a bubble and it glides into a detail screen
+> with its budget ring; budgets can be adjusted and subscriptions cancelled.
+> Adding expenses is next.
 > See [CHANGELOG.md](CHANGELOG.md).
 
 ## Stack
 
-| | |
-| --- | --- |
-| App | Vite, React 19, TypeScript (strict) |
-| Routing | TanStack Router, file-based (`src/routes`) |
-| Data | Dexie over IndexedDB, Zod schemas |
-| Styling | Tailwind CSS v4 with design tokens in `src/styles/tokens.css` |
+|                    |                                                                  |
+| ------------------ | ---------------------------------------------------------------- |
+| App                | Vite, React 19, TypeScript (strict)                              |
+| Routing            | TanStack Router, file-based (`src/routes`)                       |
+| Data               | Dexie over IndexedDB, Zod schemas                                |
+| Styling            | Tailwind CSS v4 with design tokens in `src/styles/tokens.css`    |
 | Motion & UI blocks | framer-motion, plus vendored [Bencho](https://bencho.dev) blocks |
-| Tests | Vitest |
+| Tests              | Vitest                                                           |
 
 ## Getting started
 
@@ -34,13 +35,13 @@ npm run dev
 Open <http://localhost:5173>. The first visit seeds a demo month so the app
 never starts empty; `/lab` shows the UI blocks on their own.
 
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | Dev server with hot reload |
-| `npm run build` | Type-check, then production build into `dist/` |
-| `npm run preview` | Serve the production build |
-| `npm test` | Run the unit tests once |
-| `npm run typecheck` | Type-check only |
+| Script              | What it does                                   |
+| ------------------- | ---------------------------------------------- |
+| `npm run dev`       | Dev server with hot reload                     |
+| `npm run build`     | Type-check, then production build into `dist/` |
+| `npm run preview`   | Serve the production build                     |
+| `npm test`          | Run the unit tests once                        |
+| `npm run typecheck` | Type-check only                                |
 
 ## Project layout
 
@@ -48,6 +49,7 @@ never starts empty; `/lab` shows the UI blocks on their own.
 src/domain   pure TypeScript: money, dates, schemas, recurrence, spending
 src/db       Dexie database, migrations and the demo seed
 src/routes   one file per screen (TanStack Router)
+src/hooks    live data hooks shared by screens
 src/features screen building blocks; features/bubbles is the glass scene
 src/ui       shared UI; ui/bencho holds the vendored blocks, untouched
 src/styles   design tokens and global CSS
@@ -55,8 +57,8 @@ design/      art-direction boards and prototypes (static HTML)
 docs/        architecture notes and decision records
 ```
 
-More detail in [docs/architecture.md](docs/architecture.md) and
-[docs/domain.md](docs/domain.md).
+More detail in [docs/](docs/README.md). To contribute, read
+[CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Credits
 

@@ -1,10 +1,10 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { z } from 'zod'
-import { formatEUR, headline } from '@/domain'
+import { formatEUR, headline, monthName } from '@/domain'
 import { BubbleArea } from '@/features/bubbles'
 import { FilterChips } from '@/features/home/FilterChips'
-import { useMonthData } from '@/features/home/useMonthData'
+import { useMonthData } from '@/hooks/useMonthData'
 import { VIEWS, categoriesView, subscriptionsView, type ViewId } from '@/features/home/views'
 import { RollingNumber } from '@/ui/RollingNumber'
 import { SegmentedControl } from '@/ui/SegmentedControl'
@@ -21,45 +21,57 @@ export const Route = createFileRoute('/')({
   component: Home,
 })
 
-const monthName = new Intl.DateTimeFormat('es-ES', { month: 'long' })
-
 function Home() {
   const { vista = 'categorias', filtro } = Route.useSearch()
   const navigate = useNavigate({ from: '/' })
   const data = useMonthData()
-  const [selected, setSelected] = useState<string | null>(null)
 
   const view = useMemo(
-    () => (vista === 'suscripciones' ? subscriptionsView(data, filtro) : categoriesView(data, filtro, monthName.format(new Date()))),
+    () =>
+      vista === 'suscripciones' ? subscriptionsView(data, filtro) : categoriesView(data, filtro, monthName(data.month)),
     [data, vista, filtro],
   )
   const context = useMemo(
-    () => headline({ today: data.today, categories: data.categories, spent: data.spent, subscriptions: data.subscriptions }),
+    () =>
+      headline({
+        today: data.today,
+        categories: data.categories,
+        spent: data.spent,
+        subscriptions: data.subscriptions,
+      }),
     [data],
   )
-  const focusLine = selected ? view.describe(selected) : null
-
-  const onSelect = useCallback((id: string) => setSelected((cur) => (cur === id ? null : id)), [])
-  const setView = (next: ViewId) => {
-    setSelected(null)
-    navigate({ search: { vista: next }, replace: true })
-  }
-  const toggleFilter = (id: string) => navigate({ search: (s) => ({ ...s, filtro: s.filtro === id ? undefined : id }), replace: true })
+  // A tap opens the bubble's detail; the stage carries the same bubble across.
+  const onSelect = useCallback(
+    (id: string) =>
+      vista === 'suscripciones'
+        ? navigate({ to: '/suscripciones/$id', params: { id } })
+        : navigate({ to: '/categorias/$id', params: { id } }),
+    [navigate, vista],
+  )
+  const setView = (next: ViewId) => navigate({ search: { vista: next }, replace: true })
+  const toggleFilter = (id: string) =>
+    navigate({ search: (s) => ({ ...s, filtro: s.filtro === id ? undefined : id }), replace: true })
 
   return (
-    <main className="mx-auto flex h-dvh max-w-[480px] flex-col px-[22px] pb-[calc(84px+max(16px,env(safe-area-inset-bottom)))] pt-[max(24px,env(safe-area-inset-top))]">
+    <main className="mx-auto flex h-dvh max-w-[480px] flex-col px-[22px] pt-[max(24px,env(safe-area-inset-top))] pb-[calc(84px+max(16px,env(safe-area-inset-bottom)))]">
       <header className="relative z-10">
         <h1 className="text-label font-medium text-muted">{view.label}</h1>
-        <p className="mt-1 text-total font-medium leading-tight">
+        <p className="mt-1 text-total leading-tight font-medium">
           {data.ready ? <RollingNumber value={view.total} format={(v) => formatEUR(v)} className="tabular" /> : '—'}
         </p>
         <p className="mt-1.5 min-h-[2lh] max-w-[32ch] text-[15px] leading-snug text-ink-2" aria-live="polite">
-          {data.ready ? (focusLine ?? context) : ''}
+          {data.ready ? context : ''}
         </p>
         <SegmentedControl label="Vista" options={VIEWS} value={vista} onChange={setView} className="mt-4" />
       </header>
 
-      <BubbleArea items={view.items} onSelect={onSelect} className="my-3 min-h-0 flex-1" />
+      <BubbleArea
+        items={view.items}
+        label={vista === 'suscripciones' ? 'Suscripciones' : 'Gasto por categoría'}
+        onSelect={onSelect}
+        className="my-3 min-h-0 flex-1"
+      />
 
       <FilterChips chips={view.chips} active={filtro} onToggle={toggleFilter} />
     </main>

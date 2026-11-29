@@ -1,5 +1,5 @@
 import type { Cents } from './money'
-import { monthOf, type MonthKey } from './dates'
+import { daysInMonth, monthOf, parseISODate, type ISODate, type MonthKey } from './dates'
 import { monthlyEquivalent } from './recurrence'
 import type { Category, Expense, Subscription } from './schemas'
 
@@ -40,3 +40,16 @@ export function subscriptionsMonthlyTotal(subs: readonly Subscription[]): Cents 
     .filter((s) => s.status !== 'cancelled')
     .reduce((sum, s) => sum + monthlyEquivalent(s.amountCents, s.cadence), 0)
 }
+
+/**
+ * Where this month's spend lands if the pace so far holds. Linear on purpose:
+ * rent on the 1st inflates early-month projections, so screens only show it
+ * once a week of the month has passed.
+ */
+export function projectMonthEnd(spentCents: Cents, today: ISODate): Cents {
+  const { y, m, d } = parseISODate(today)
+  return Math.round((spentCents / d) * daysInMonth(y, m))
+}
+
+/** Too early in the month for a pace-based projection to mean anything. */
+export const MIN_DAYS_FOR_PROJECTION = 7

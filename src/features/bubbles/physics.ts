@@ -24,16 +24,23 @@ export type Body = {
   leaving?: boolean
   /** Frames to wait before growing in, so a new set of bubbles arrives in a ripple. */
   delay?: number
+  /** 0 = clear glass, 1 = a soft blurred blob in the background. Eases toward `targetBlur`. */
+  blur: number
+  targetBlur: number
 }
 
 export type Rect = { left: number; top: number; right: number; bottom: number }
 
 export type Grab = { id: string; x: number; y: number }
 
+/** One bubble brought forward: it glides to (x, y) and every other bubble steps back. */
+export type Focus = { id: string; x: number; y: number }
+
 export type World = {
   bodies: Body[]
   bounds: Rect
   grab: Grab | null
+  focus: Focus | null
 }
 
 // Tuned by eye against the prototype in design/liquid-study.html.
@@ -48,13 +55,18 @@ const GONE_RADIUS = 0.5 // a leaving body this small is removed
 // speed. Capping free bodies keeps a crowded rearrangement from flinging them;
 // a held body is exempt so a drag can still be thrown.
 const MAX_SPEED = 6 // px per frame
+const FOCUS_SPRING = 0.05 // softer than a grab: the focused bubble glides rather than snaps
+const FOCUS_DAMPING = 0.82
+const BLUR_RATE = 0.1 // fraction of the remaining blur change applied per frame
 const GAP = 3 // breathing room between bubbles, px
 const SOLVER_PASSES = 3 // overlap passes per step; more = stiffer packing
-const HELD_MASS = 1e3 // a held body shoves others without being shoved back
+// Mass is r², so this must dwarf any real bubble (r = 200 is 4e4): a held or
+// focused body shoves others and is never shoved back.
+const HELD_MASS = 1e9
 const SETTLE_SPEED = 0.02
 
 export function createWorld(bounds: Rect): World {
-  return { bodies: [], bounds, grab: null }
+  return { bodies: [], bounds, grab: null, focus: null }
 }
 
 export function centreOf({ left, top, right, bottom }: Rect) {
@@ -63,14 +75,20 @@ export function centreOf({ left, top, right, bottom }: Rect) {
 
 /** Advances the world by `dt` frames. Mutates in place: this runs every animation frame. */
 export function step(world: World, dt: number): void {
-  const { bodies, grab } = world
+  const { bodies, grab, focus } = world
   const c = centreOf(world.bounds)
   const start = bodies.map((b) => [b.x, b.y] as const)
 
   for (const b of bodies) {
     if (b.delay && b.delay > 0) b.delay = Math.max(0, b.delay - dt)
     else b.r += (b.targetR - b.r) * Math.min(1, GROW_RATE * dt)
-    if (grab && grab.id === b.id) {
+    b.blur += (b.targetBlur - b.blur) * Math.min(1, BLUR_RATE * dt)
+    if (Math.abs(b.targetBlur - b.blur) < 0.002) b.blur = b.targetBlur
+    if (focus && focus.id === b.id && !(grab && grab.id === b.id)) {
+      const k = Math.pow(FOCUS_DAMPING, dt)
+      b.vx = (b.vx + (focus.x - b.x) * FOCUS_SPRING * dt) * k
+      b.vy = (b.vy + (focus.y - b.y) * FOCUS_SPRING * dt) * k
+    } else if (grab && grab.id === b.id) {
       const k = Math.pow(GRAB_DAMPING, dt)
       b.vx = (b.vx + (grab.x - b.x) * GRAB_SPRING * dt) * k
       b.vy = (b.vy + (grab.y - b.y) * GRAB_SPRING * dt) * k
@@ -83,7 +101,8 @@ export function step(world: World, dt: number): void {
     b.y += b.vy * dt
   }
 
-  const massOf = (b: Body) => (grab && grab.id === b.id ? HELD_MASS : b.r * b.r)
+  // Held and focused bodies push others aside without being pushed themselves.
+  const massOf = (b: Body) => ((grab && grab.id === b.id) || (focus && focus.id === b.id) ? HELD_MASS : b.r * b.r)
   for (let pass = 0; pass < SOLVER_PASSES; pass++) {
     for (let i = 0; i < bodies.length; i++) {
       for (let j = i + 1; j < bodies.length; j++) {
@@ -138,7 +157,12 @@ export function step(world: World, dt: number): void {
 export function isSettled(world: World): boolean {
   if (world.grab) return false
   return world.bodies.every(
-    (b) => !b.leaving && !b.delay && Math.abs(b.vx) + Math.abs(b.vy) < SETTLE_SPEED && Math.abs(b.targetR - b.r) < 0.05,
+    (b) =>
+      !b.leaving &&
+      !b.delay &&
+      b.blur === b.targetBlur &&
+      Math.abs(b.vx) + Math.abs(b.vy) < SETTLE_SPEED &&
+      Math.abs(b.targetR - b.r) < 0.05,
   )
 }
 
@@ -153,7 +177,7 @@ export function syncBodies(world: World, next: readonly { id: string; radius: nu
   const wanted = new Map(next.map((n) => [n.id, n.radius]))
   const existing = new Map(world.bodies.filter((b) => !b.leaving).map((b) => [b.id, b]))
   const c = centreOf(world.bounds)
-  const fresh = next.filter((n) => !existing.has(n.id)).sort((a, b) => b.radius - a.radius)
+  const fresh = next.filter((n) => !existing.has(n.id)).toSorted((a, b) => b.radius - a.radius)
   const meanR = next.reduce((s, n) => s + n.radius, 0) / Math.max(1, next.length)
   const golden = Math.PI * (3 - Math.sqrt(5))
 
@@ -181,9 +205,19 @@ export function syncBodies(world: World, next: readonly { id: string; radius: nu
       r: 0,
       targetR: n.radius,
       delay: i * ENTER_STAGGER,
+      blur: blurFor(world, n.id),
+      targetBlur: blurFor(world, n.id),
     })
   })
   if (world.grab && !wanted.has(world.grab.id)) world.grab = null
+}
+
+const blurFor = (world: World, id: string) => (world.focus && world.focus.id !== id ? 1 : 0)
+
+/** Brings one bubble forward (or, with null, puts everything back). Radii are set by syncBodies. */
+export function setFocus(world: World, focus: Focus | null): void {
+  world.focus = focus
+  for (const b of world.bodies) b.targetBlur = blurFor(world, b.id)
 }
 
 /** Runs the world until it settles (or a frame budget runs out). Used for reduced motion and tests. */
@@ -195,13 +229,4 @@ export function settle(world: World, maxFrames = 2000): number {
     if (isSettled(world)) break
   }
   return frames
-}
-
-/** The body under a point, preferring the smallest when circles touch. */
-export function hitTest(world: World, x: number, y: number): Body | null {
-  let hit: Body | null = null
-  for (const b of world.bodies) {
-    if (!b.leaving && Math.hypot(x - b.x, y - b.y) <= b.r && (!hit || b.r < hit.r)) hit = b
-  }
-  return hit
 }

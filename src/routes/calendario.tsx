@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { addDays, chargesBetween, formatEUR, relativeDay } from '@/domain'
-import { useMonthData } from '@/features/home/useMonthData'
+import { useMonthData } from '@/hooks/useMonthData'
 import { brand } from '@/ui/brands'
 
 export const Route = createFileRoute('/calendario')({
@@ -27,16 +27,22 @@ function Upcoming() {
         list.push({ date, title: s.name, detail: 'Cargo de la suscripción', amountCents: s.amountCents, color })
       }
     }
-    return list.sort((a, b) => a.date.localeCompare(b.date))
+    return list.toSorted((a, b) => a.date.localeCompare(b.date))
   }, [subscriptions, today])
   const total = events.reduce((s, e) => s + (e.amountCents ?? 0), 0)
 
   return (
-    <main className="mx-auto max-w-[480px] px-[22px] pb-32 pt-[max(24px,env(safe-area-inset-top))]">
+    <main className="mx-auto max-w-[480px] px-[22px] pt-[max(24px,env(safe-area-inset-top))] pb-32">
       <h1 className="text-title font-medium tracking-[-0.03em]">Próximos 30 días</h1>
       {ready && (
         <p className="mt-1 text-body text-ink-2">
-          {events.length === 0 ? 'Nada programado.' : <>Se cobrarán <span className="tabular font-medium text-ink">{formatEUR(total)}</span> en suscripciones.</>}
+          {events.length === 0 ? (
+            'Nada programado.'
+          ) : (
+            <>
+              Se cobrarán <span className="font-medium tabular text-ink">{formatEUR(total)}</span> en suscripciones.
+            </>
+          )}
         </p>
       )}
       <ol className="mt-6 space-y-2">
@@ -49,7 +55,9 @@ function Upcoming() {
                 {relativeDay(today, e.date)} · {e.detail}
               </span>
             </span>
-            {e.amountCents !== null && <span className="tabular text-body font-medium">{formatEUR(e.amountCents)}</span>}
+            {e.amountCents !== null && (
+              <span className="text-body font-medium tabular">{formatEUR(e.amountCents)}</span>
+            )}
           </li>
         ))}
       </ol>

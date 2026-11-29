@@ -1,32 +1,63 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { focusRadius } from './layout'
 import { useBubbles, type BubbleItem } from './store'
 
 type Props = {
   items: BubbleItem[]
-  onSelect: (id: string) => void
+  /** Accessible name for the bubbles as a group. */
+  label: string
+  onSelect?: (id: string) => void
+  /** Bring this bubble to the centre of the area and blur the rest. */
+  focusId?: string | null
+  /** Decoration drawn over the focused bubble (a progress ring), given its radius in px. */
+  overlay?: (focus: { radius: number }) => ReactNode
+  /**
+   * Called when the empty part of the area is tapped. Bubbles sit on a layer
+   * above this element, so a tap on a bubble never reaches it; the overlay
+   * ignores pointer events, so a tap on the ring or its figure does.
+   */
+  onBackgroundTap?: () => void
   className?: string
 }
 
+const noop = () => {}
+
 /**
- * Marks the part of a screen where the bubble cluster lives. It renders nothing
- * visible itself: it measures its own box and hands it, with the items, to the
- * persistent <BubbleStage/> in the root layout.
+ * Marks the part of a screen where the bubble cluster lives. It measures its own
+ * box and hands it, with the items, to the persistent <BubbleStage/> in the root
+ * layout, which does the drawing.
  */
-export function BubbleArea({ items, onSelect, className }: Props) {
+export function BubbleArea({
+  items,
+  label,
+  onSelect = noop,
+  focusId = null,
+  overlay,
+  onBackgroundTap,
+  className,
+}: Props) {
+  const owner = useId()
   const ref = useRef<HTMLDivElement>(null)
   const show = useBubbles((s) => s.show)
   const hide = useBubbles((s) => s.hide)
-  // Keep the latest props in a ref so the resize observer never publishes stale ones.
-  const latest = useRef({ items, onSelect })
-  latest.current = { items, onSelect }
+  const [size, setSize] = useState({ width: 0, height: 0 })
 
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
     const publish = () => {
       const r = el.getBoundingClientRect()
-      show(latest.current.items, { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, latest.current.onSelect)
+      setSize((s) => (s.width === r.width && s.height === r.height ? s : { width: r.width, height: r.height }))
+      show({
+        owner,
+        items,
+        onSelect,
+        focusId,
+        label,
+        area: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
+      })
     }
+    // The effect re-runs whenever a prop changes, so `publish` always closes over current props.
     publish()
     const ro = new ResizeObserver(publish)
     ro.observe(el)
@@ -35,9 +66,18 @@ export function BubbleArea({ items, onSelect, className }: Props) {
       ro.disconnect()
       window.removeEventListener('resize', publish)
     }
-  }, [show, items, onSelect])
+  }, [owner, show, items, onSelect, focusId, label])
 
-  useEffect(() => hide, [hide])
+  useEffect(() => () => hide(owner), [hide, owner])
 
-  return <div ref={ref} className={className} aria-hidden="true" />
+  return (
+    // Not focusable on purpose: the same action is on the back button and Escape.
+    <div ref={ref} className={`relative ${className ?? ''}`} aria-hidden="true" onClick={onBackgroundTap}>
+      {overlay && focusId && size.width > 0 && (
+        <div className="pointer-events-none absolute inset-0 grid place-items-center">
+          {overlay({ radius: focusRadius(size.width, size.height) })}
+        </div>
+      )}
+    </div>
+  )
 }

@@ -2,6 +2,13 @@ import { addDays, addMonths, monthOf, parseISODate, shiftCharge, todayISO, type 
 import type { Category, Expense, Subscription } from '@/domain'
 import type { BudgetDB } from './database'
 
+/** A demo subscription: most are active and filed under Suscripciones. */
+const sub = (s: Omit<Subscription, 'categoryId' | 'status'> & Partial<Subscription>): Subscription => ({
+  categoryId: 'subs',
+  status: 'active',
+  ...s,
+})
+
 /**
  * Demo data for the portfolio build: a believable month for one person in
  * Spain, generated relative to today so it never looks stale.
@@ -47,21 +54,81 @@ export function buildSeed(today: ISODate = todayISO()) {
   ]
   const expenses: Expense[] = rows
     .filter(([d]) => d <= upTo)
-    .map(([d, categoryId, amountCents, merchant], i) => ({ id: `e${i}`, date: day(d), categoryId, amountCents, merchant }))
+    .map(([d, categoryId, amountCents, merchant], i) => ({
+      id: `e${i}`,
+      date: day(d),
+      categoryId,
+      amountCents,
+      merchant,
+    }))
 
-  const sub = (s: Omit<Subscription, 'categoryId' | 'status'> & Partial<Subscription>): Subscription => ({
-    categoryId: 'subs',
-    status: 'active',
-    ...s,
-  })
   const subscriptions: Subscription[] = [
-    sub({ id: 'netflix', name: 'Netflix', brand: 'netflix', amountCents: 1399, cadence: 'monthly', startedAt: '2021-03-14', nextChargeAt: addDays(today, 6) }),
-    sub({ id: 'spotify', name: 'Spotify', brand: 'spotify', amountCents: 1199, cadence: 'monthly', startedAt: '2019-03-02', nextChargeAt: addDays(today, 4) }),
-    sub({ id: 'icloud', name: 'iCloud+', brand: 'icloud', amountCents: 299, cadence: 'monthly', startedAt: '2022-06-20', nextChargeAt: addDays(today, 12) }),
-    sub({ id: 'notion', name: 'Notion', brand: 'notion', amountCents: 1000, cadence: 'monthly', startedAt: '2024-02-09', nextChargeAt: addDays(today, 9), lastUsedAt: addMonths(today, -3) }),
-    sub({ id: 'figma', name: 'Figma', brand: 'figma', amountCents: 1500, cadence: 'monthly', startedAt: addDays(today, -26), nextChargeAt: addDays(today, 4), status: 'trial', trialEndsAt: addDays(today, 3) }),
-    sub({ id: 'youtube', name: 'YouTube Premium', brand: 'youtube', amountCents: 1399, cadence: 'monthly', startedAt: '2023-09-01', nextChargeAt: addDays(today, 15) }),
-    sub({ id: 'gym', name: 'Gimnasio', amountCents: 39900, cadence: 'yearly', startedAt: '2025-01-10', nextChargeAt: '2027-01-10', categoryId: 'health' }),
+    sub({
+      id: 'netflix',
+      name: 'Netflix',
+      brand: 'netflix',
+      amountCents: 1399,
+      cadence: 'monthly',
+      startedAt: '2021-03-14',
+      nextChargeAt: addDays(today, 6),
+    }),
+    sub({
+      id: 'spotify',
+      name: 'Spotify',
+      brand: 'spotify',
+      amountCents: 1199,
+      cadence: 'monthly',
+      startedAt: '2019-03-02',
+      nextChargeAt: addDays(today, 4),
+    }),
+    sub({
+      id: 'icloud',
+      name: 'iCloud+',
+      brand: 'icloud',
+      amountCents: 299,
+      cadence: 'monthly',
+      startedAt: '2022-06-20',
+      nextChargeAt: addDays(today, 12),
+    }),
+    sub({
+      id: 'notion',
+      name: 'Notion',
+      brand: 'notion',
+      amountCents: 1000,
+      cadence: 'monthly',
+      startedAt: '2024-02-09',
+      nextChargeAt: addDays(today, 9),
+      lastUsedAt: addMonths(today, -3),
+    }),
+    sub({
+      id: 'figma',
+      name: 'Figma',
+      brand: 'figma',
+      amountCents: 1500,
+      cadence: 'monthly',
+      startedAt: addDays(today, -26),
+      nextChargeAt: addDays(today, 4),
+      status: 'trial',
+      trialEndsAt: addDays(today, 3),
+    }),
+    sub({
+      id: 'youtube',
+      name: 'YouTube Premium',
+      brand: 'youtube',
+      amountCents: 1399,
+      cadence: 'monthly',
+      startedAt: '2023-09-01',
+      nextChargeAt: addDays(today, 15),
+    }),
+    sub({
+      id: 'gym',
+      name: 'Gimnasio',
+      amountCents: 39900,
+      cadence: 'yearly',
+      startedAt: '2025-01-10',
+      nextChargeAt: '2027-01-10',
+      categoryId: 'health',
+    }),
   ]
 
   // Charges already taken this month are real expenses, linked to their subscription.
@@ -69,7 +136,14 @@ export function buildSeed(today: ISODate = todayISO()) {
     if (s.status !== 'active') continue
     const last = shiftCharge(s.nextChargeAt, s.cadence, parseISODate(s.startedAt).d, -1)
     if (monthOf(last) === month && last <= today) {
-      expenses.push({ id: `charge-${s.id}-${last}`, date: last, categoryId: s.categoryId, amountCents: s.amountCents, merchant: s.name, subscriptionId: s.id })
+      expenses.push({
+        id: `charge-${s.id}-${last}`,
+        date: last,
+        categoryId: s.categoryId,
+        amountCents: s.amountCents,
+        merchant: s.name,
+        subscriptionId: s.id,
+      })
     }
   }
 

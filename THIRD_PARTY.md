@@ -45,4 +45,3 @@ only to identify the service a subscription belongs to.
 
 The odometer technique in `src/ui/RollingNumber.tsx` follows Bencho's Rolling
 counter block (MIT, see above).
-
