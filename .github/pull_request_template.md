@@ -22,6 +22,7 @@
 
 ## Checklist
 
+- [ ] One feature or fix, about 400 changed lines or fewer (lockfile, generated files and formatting excluded)
 - [ ] Docs, `CHANGELOG.md` and code comments updated in this PR, not in a later one
 - [ ] No changes inside `src/ui/bencho/` (vendored code; fork into a feature instead)
 - [ ] User-facing text is in Spanish; code, comments and docs in English

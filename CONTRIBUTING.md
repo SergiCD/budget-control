@@ -27,8 +27,10 @@ browser's dev tools (Application → IndexedDB).
    (`feat(bubbles): …`). The subject says what changes; the body says why when
    that is not obvious. A reviewer should be able to read the history like a
    story.
-3. **Open a pull request** with the template filled in. Keep it to one
-   concern; if a PR needs an "and" in its title, it is probably two.
+3. **Open a small pull request** with the template filled in: one feature
+   or fix, around **400 changed lines at most**, not counting the lockfile,
+   generated files or a formatting-only commit. If a PR needs an "and" in its
+   title, it is probably two. See [Keeping pull requests small](#keeping-pull-requests-small).
 4. **CI must pass and open review comments must be resolved** before
    merging. A review from @yolanda-moreno is requested automatically; an
    approval is welcome but not required, so work is never blocked waiting
@@ -36,6 +38,21 @@ browser's dev tools (Application → IndexedDB).
    admins.
 5. **Merge with a merge commit** and delete the branch. The branch's commits
    stay readable in history.
+
+### Keeping pull requests small
+
+Nobody reviews 2,000 lines well. Before starting a feature, split it into
+slices that each stand on their own and can be read in one sitting:
+
+1. **Rules first**: the domain functions and their tests (`src/domain`).
+2. **Data**: schema changes, actions and hooks (`src/db`, `src/hooks`).
+3. **One screen or component at a time** (`src/features`, `src/routes`).
+4. **Polish**: copy, motion, accessibility details.
+
+Each slice branches from `main` once the previous one is merged. If a slice
+truly needs unmerged work, branch from that branch and say so at the top of
+the PR ("Depends on #12"). When a PR grows past the limit while you work, stop
+and split it rather than asking the reviewer to cope.
 
 Formatting-only commits go in their own commit and are listed in
 `.git-blame-ignore-revs`. Run `git config blame.ignoreRevsFile .git-blame-ignore-revs`
