@@ -19,6 +19,8 @@ All notable changes to this project are documented here. The format follows
   native radio inputs for the view switch, a fieldset for the filters.
 - `useMonthData` moved to `src/hooks`, where the architecture says data hooks
   live.
+- Pull requests are kept small: one feature or fix, about 400 changed lines at
+  most, with features split into slices (see `CONTRIBUTING.md`).
 
 ### Removed
 
