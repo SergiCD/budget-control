@@ -44,14 +44,15 @@ export function StatefulButton({ labels, onRun, variant = 'primary', state: cont
     }
   }
 
-  const tone =
-    variant === 'primary' ? 'bg-ink text-white' : 'bg-surface text-ink shadow-[var(--shadow-glass)]'
+  const tone = variant === 'primary' ? 'bg-ink text-white' : 'bg-surface text-ink shadow-[var(--shadow-glass)]'
 
   return (
     <button
       type="button"
       onClick={run}
       aria-disabled={state !== 'idle'}
+      // The visible text swaps inside an animation; the label states it plainly.
+      aria-label={labels[state]}
       aria-live="polite"
       className={`relative flex h-[50px] w-full items-center justify-center overflow-hidden rounded-pill text-body font-medium transition-transform duration-200 ease-spring hover:-translate-y-px active:scale-[.97] aria-disabled:hover:translate-y-0 aria-disabled:active:scale-100 ${tone}`}
     >
@@ -64,7 +65,12 @@ export function StatefulButton({ labels, onRun, variant = 'primary', state: cont
           exit={{ y: -14, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 420, damping: 34 }}
         >
-          {state === 'busy' && <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent opacity-80" />}
+          {state === 'busy' && (
+            <span
+              aria-hidden="true"
+              className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent opacity-80"
+            />
+          )}
           {state === 'done' && <Check aria-hidden="true" className="size-[18px]" strokeWidth={2.4} />}
           {labels[state]}
         </motion.span>

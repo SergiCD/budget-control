@@ -3,8 +3,15 @@ import { cancelSubscription, restoreSubscription } from './lifecycle'
 import type { Subscription } from './schemas'
 
 const sub = (over: Partial<Subscription> = {}): Subscription => ({
-  id: 's', name: 'Spotify', amountCents: 1199, cadence: 'monthly', startedAt: '2019-03-02',
-  nextChargeAt: '2026-12-02', status: 'active', categoryId: 'subs', ...over,
+  id: 's',
+  name: 'Spotify',
+  amountCents: 1199,
+  cadence: 'monthly',
+  startedAt: '2019-03-02',
+  nextChargeAt: '2026-12-02',
+  status: 'active',
+  categoryId: 'subs',
+  ...over,
 })
 const today = '2026-11-28'
 

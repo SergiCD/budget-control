@@ -10,7 +10,7 @@ domain     pure functions and types — no React, no IndexedDB, no DOM
   ↑
 db         Dexie schema, migrations, seed; reads and writes domain entities
   ↑
-hooks      useLiveQuery wrappers that turn tables into reactive data
+hooks      useLiveQuery wrappers that turn tables into reactive data (src/hooks)
   ↑
 features   screens' building blocks (bubbles, header, detail, add sheet…)
   ↑
@@ -20,6 +20,10 @@ routes     one file per URL; composes features, owns search params
 `domain` is where the rules live: how money is parsed, when a subscription
 next charges, what counts as over budget. Keeping it free of React and storage
 means every rule is a plain function with a unit test next to it.
+
+Detail screens reuse the bubble builders in `features/home/views.ts` on
+purpose: they must publish exactly the same bubbles as home so the stage can
+carry each one across instead of replacing it.
 
 `ui/` sits beside this stack rather than in it: generic components with no
 knowledge of expenses or categories. Writes go through `db/actions.ts`, small
@@ -69,3 +73,18 @@ every bubble with a 2D liquid-glass shader; screens describe what to show with
 on top of `strict`. The rest of the app uses `strict` only, because the
 vendored Bencho blocks are kept byte-for-byte and were not written for the
 stricter flag.
+
+## Tooling
+
+| Command                | What it checks                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| `npm run typecheck`    | TypeScript 7 in strict mode, plus `noUncheckedIndexedAccess` for `domain` and `db` |
+| `npm run lint`         | oxlint: correctness, React hooks rules, accessibility, imports                     |
+| `npm run format:check` | Prettier, with Tailwind classes sorted                                             |
+| `npm test`             | Vitest unit tests                                                                  |
+| `npm run check`        | All of the above, the same as CI                                                   |
+
+ESLint with typescript-eslint would be the usual choice, but it does not
+support TypeScript 7 yet; oxlint does not depend on the TypeScript API. The
+vendored Bencho blocks, the generated route tree and `design/` are excluded
+from both lint and formatting.

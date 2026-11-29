@@ -1,11 +1,11 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { cancel, undoCancel } from '@/db/actions'
 import { formatEUR, monthlyEquivalent, relativeDay, subscriptionsMonthlyTotal, type Subscription } from '@/domain'
 import { DetailLayout } from '@/features/detail/DetailLayout'
 import { NotFound } from '@/features/detail/NotFound'
 import { subscriptionsView } from '@/features/home/views'
-import { useMonthData } from '@/features/home/useMonthData'
+import { useMonthData } from '@/hooks/useMonthData'
 import { StatefulButton, type ActionState } from '@/ui/StatefulButton'
 
 export const Route = createFileRoute('/suscripciones/$id')({
@@ -14,14 +14,18 @@ export const Route = createFileRoute('/suscripciones/$id')({
 
 const since = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' })
 const PER = { weekly: 'a la semana', monthly: 'al mes', yearly: 'al año' } as const
-const EVERY = { weekly: 'Se renueva cada semana', monthly: 'Se renueva cada mes', yearly: 'Se renueva cada año' } as const
+const EVERY = {
+  weekly: 'Se renueva cada semana',
+  monthly: 'Se renueva cada mes',
+  yearly: 'Se renueva cada año',
+} as const
 
 function SubscriptionDetail() {
   const { id } = Route.useParams()
   const data = useMonthData()
   const navigate = useNavigate()
   // What it was before cancelling here, so "Deshacer" can put it back exactly.
-  const previous = useRef<Subscription['status'] | null>(null)
+  const [previous, setPrevious] = useState<Subscription['status'] | null>(null)
   const [state, setState] = useState<ActionState>('idle')
   const items = useMemo(() => subscriptionsView(data, undefined, id).items, [data, id])
 
@@ -33,7 +37,7 @@ function SubscriptionDetail() {
   const monthly = monthlyEquivalent(sub.amountCents, sub.cadence)
   const total = subscriptionsMonthlyTotal(data.subscriptions)
   const cancelled = sub.status === 'cancelled'
-  const wasTrial = sub.status === 'trial' || previous.current === 'trial'
+  const wasTrial = sub.status === 'trial' || previous === 'trial'
 
   const eyebrow = cancelled ? 'Cancelada' : sub.status === 'trial' ? 'Prueba gratuita' : EVERY[sub.cadence]
   const [y, m] = sub.startedAt.split('-').map(Number) as [number, number]
@@ -47,8 +51,8 @@ function SubscriptionDetail() {
 
   const back = () => navigate({ to: '/', search: { vista: 'suscripciones' } })
   const restore = async () => {
-    await undoCancel(id, previous.current ?? 'active')
-    previous.current = null
+    await undoCancel(id, previous ?? 'active')
+    setPrevious(null)
     setState('idle')
   }
 
@@ -64,7 +68,11 @@ function SubscriptionDetail() {
       ring={cancelled || total === 0 ? null : { value: monthly / total, label: formatEUR(sub.amountCents) }}
       actions={
         cancelled && state !== 'done' ? (
-          <StatefulButton key="restore" labels={{ idle: 'Reactivar', busy: 'Reactivando…', done: 'Reactivada' }} onRun={restore} />
+          <StatefulButton
+            key="restore"
+            labels={{ idle: 'Reactivar', busy: 'Reactivando…', done: 'Reactivada' }}
+            onRun={restore}
+          />
         ) : (
           <>
             {state === 'done' ? (
@@ -86,11 +94,15 @@ function SubscriptionDetail() {
             )}
             <StatefulButton
               key="cancel"
-              labels={{ idle: sub.status === 'trial' ? 'Cancelar la prueba' : `Cancelar ${sub.name}`, busy: 'Cancelando…', done: 'Cancelada' }}
+              labels={{
+                idle: sub.status === 'trial' ? 'Cancelar la prueba' : `Cancelar ${sub.name}`,
+                busy: 'Cancelando…',
+                done: 'Cancelada',
+              }}
               state={state}
               onStateChange={setState}
               onRun={async () => {
-                previous.current = await cancel(id)
+                setPrevious(await cancel(id))
               }}
             />
           </>

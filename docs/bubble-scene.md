@@ -5,22 +5,22 @@ sized by what was spent, packed by physics and rendered as liquid glass.
 
 ## Pieces
 
-| File | Role |
-| --- | --- |
-| `layout.ts` | Amount → radius. Area tracks money (`r ∝ √amount`), the cluster is scaled to cover 30 % of its box, and nothing drops below a 44 px tap target. |
-| `physics.ts` | A small 2D world: attraction to the centre, overlap resolution, a spring for the dragged bubble. Pure TypeScript, unit-tested. |
-| `sprites.ts` | Paints the disc under each lens and caches it per size and state: a vivid fill with a white Lucide glyph for categories, a white disc with the brand's own logo for subscriptions. A dimmed disc (filtered out) is washed toward the ground while its glass stays. |
-| `renderer.ts` | `LensRenderer` (WebGL shader) and `FlatRenderer` (Canvas 2D fallback). |
-| `store.ts` | Zustand store: what to draw, where, and who to tell on selection. |
-| `BubbleArea.tsx` | Placed by a screen to say "the cluster goes here". Measures itself and publishes. |
-| `BubbleStage.tsx` | Mounted once in the root layout. Owns the canvas, the loop and the accessible buttons. |
+| File              | Role                                                                                                                                                                                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `layout.ts`       | Amount → radius. Area tracks money (`r ∝ √amount`), the cluster is scaled to cover 30 % of its box, and nothing drops below a 44 px tap target.                                                                                                                    |
+| `physics.ts`      | A small 2D world: attraction to the centre, overlap resolution, a spring for the dragged bubble. Pure TypeScript, unit-tested.                                                                                                                                     |
+| `sprites.ts`      | Paints the disc under each lens and caches it per size and state: a vivid fill with a white Lucide glyph for categories, a white disc with the brand's own logo for subscriptions. A dimmed disc (filtered out) is washed toward the ground while its glass stays. |
+| `renderer.ts`     | `LensRenderer` (WebGL shader) and `FlatRenderer` (Canvas 2D fallback).                                                                                                                                                                                             |
+| `store.ts`        | Zustand store: what to draw, where, and who to tell on selection.                                                                                                                                                                                                  |
+| `BubbleArea.tsx`  | Placed by a screen to say "the cluster goes here". Measures itself and publishes.                                                                                                                                                                                  |
+| `BubbleStage.tsx` | Mounted once in the root layout. Owns the canvas, the loop and the accessible buttons.                                                                                                                                                                             |
 
 ## Focus: the detail screens
 
 A detail screen renders the same items as home with `focusId` set. The stage
 turns that into `setFocus`: the focused body springs to the centre of the area
-on a softer spring than a drag and grows to `focusRadius` (a third of the short
-side, at most 120 px); it counts as immovable, so the others are pushed out into
+on a softer spring than a drag and grows to `focusRadius` (27 % of the short
+side, at most 120 px, so the ring and its figure fit beside it on a phone); it counts as immovable, so the others are pushed out into
 a loose ring around it. Every other body eases `blur` from 0 to 1.
 
 Blur is drawn, not filtered. A blurred bubble is painted into the scene texture
@@ -38,9 +38,9 @@ the new scene.
 ## Why one persistent stage
 
 The canvas lives in `routes/__root.tsx`, outside any route. Screens only
-describe what they want through `<BubbleArea>`. When phase 4 adds the detail
-screen, the bubble you tap can glide to the middle of the page because it is
-the same body in the same world — nothing is unmounted and recreated.
+describe what they want through `<BubbleArea>`. On a detail screen the bubble
+you tapped glides to the middle of the page because it is the same body in the
+same world — nothing is unmounted and recreated.
 
 ## Physics
 
@@ -93,6 +93,8 @@ Tuning lives in comments next to each constant in `renderer.ts`.
 
 ## Accessibility and fallbacks
 
+- On a detail screen, the empty part of the area is a back target
+  (`onBackgroundTap`): tapping around the bubble, or its figure, goes back.
 - A `<button>` per bubble sits above the canvas and is moved every frame to
   match its body. It carries the name and amount ("Hogar, 694 €"), keyboard
   focus and the pointer handlers. A press that moves less than 6 px and lasts

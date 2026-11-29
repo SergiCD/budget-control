@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { budgetProgress, projectMonthEnd, spentByCategory, subscriptionsMonthlyTotal, totalSpent } from './spending'
 import type { Category, Expense, Subscription } from './schemas'
 
-const e = (id: string, categoryId: string, amountCents: number, date: string): Expense => ({ id, categoryId, amountCents, date })
+const e = (id: string, categoryId: string, amountCents: number, date: string): Expense => ({
+  id,
+  categoryId,
+  amountCents,
+  date,
+})
 const expenses = [
   e('1', 'food', 4520, '2026-11-02'),
   e('2', 'food', 1280, '2026-11-15'),
@@ -12,7 +17,12 @@ const expenses = [
 
 describe('spending', () => {
   it('groups a month by category and ignores other months', () => {
-    expect(spentByCategory(expenses, '2026-11')).toEqual(new Map([['food', 5800], ['home', 62000]]))
+    expect(spentByCategory(expenses, '2026-11')).toEqual(
+      new Map([
+        ['food', 5800],
+        ['home', 62000],
+      ]),
+    )
     expect(totalSpent(expenses, '2026-11')).toBe(67800)
   })
 

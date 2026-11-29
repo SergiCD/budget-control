@@ -27,15 +27,20 @@ const noop = () => {}
  * box and hands it, with the items, to the persistent <BubbleStage/> in the root
  * layout, which does the drawing.
  */
-export function BubbleArea({ items, label, onSelect = noop, focusId = null, overlay, onBackgroundTap, className }: Props) {
+export function BubbleArea({
+  items,
+  label,
+  onSelect = noop,
+  focusId = null,
+  overlay,
+  onBackgroundTap,
+  className,
+}: Props) {
   const owner = useId()
   const ref = useRef<HTMLDivElement>(null)
   const show = useBubbles((s) => s.show)
   const hide = useBubbles((s) => s.hide)
   const [size, setSize] = useState({ width: 0, height: 0 })
-  // Keep the latest props in a ref so the resize observer never publishes stale ones.
-  const latest = useRef({ items, onSelect, focusId, label })
-  latest.current = { items, onSelect, focusId, label }
 
   useLayoutEffect(() => {
     const el = ref.current
@@ -45,10 +50,14 @@ export function BubbleArea({ items, label, onSelect = noop, focusId = null, over
       setSize((s) => (s.width === r.width && s.height === r.height ? s : { width: r.width, height: r.height }))
       show({
         owner,
-        ...latest.current,
+        items,
+        onSelect,
+        focusId,
+        label,
         area: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
       })
     }
+    // The effect re-runs whenever a prop changes, so `publish` always closes over current props.
     publish()
     const ro = new ResizeObserver(publish)
     ro.observe(el)

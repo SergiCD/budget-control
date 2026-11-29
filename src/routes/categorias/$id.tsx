@@ -1,23 +1,21 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
-import { MIN_DAYS_FOR_PROJECTION, budgetProgress, formatEUR, parseISODate, projectMonthEnd } from '@/domain'
+import { MIN_DAYS_FOR_PROJECTION, budgetProgress, formatEUR, monthName, parseISODate, projectMonthEnd } from '@/domain'
 import { BudgetEditor } from '@/features/detail/BudgetEditor'
 import { DetailLayout } from '@/features/detail/DetailLayout'
 import { NotFound } from '@/features/detail/NotFound'
 import { categoriesView } from '@/features/home/views'
-import { useMonthData } from '@/features/home/useMonthData'
+import { useMonthData } from '@/hooks/useMonthData'
 
 export const Route = createFileRoute('/categorias/$id')({
   component: CategoryDetail,
 })
 
-const monthName = new Intl.DateTimeFormat('es-ES', { month: 'long' })
-
 function CategoryDetail() {
   const { id } = Route.useParams()
   const data = useMonthData()
   const [editing, setEditing] = useState(false)
-  const items = useMemo(() => categoriesView(data, undefined, monthName.format(new Date())).items, [data])
+  const items = useMemo(() => categoriesView(data, undefined, monthName(data.month)).items, [data])
 
   if (!data.ready) return null
   const category = data.categories.find((c) => c.id === id)
@@ -40,7 +38,11 @@ function CategoryDetail() {
   return (
     <DetailLayout
       backTo="categorias"
-      eyebrow={p.ratio === null ? 'Sin presupuesto' : `Presupuesto de ${monthName.format(new Date())} · ${formatEUR(p.budgetCents, { whole: true })}`}
+      eyebrow={
+        p.ratio === null
+          ? 'Sin presupuesto'
+          : `Presupuesto de ${monthName(data.month)} · ${formatEUR(p.budgetCents, { whole: true })}`
+      }
       title={category.name}
       sentence={sentence}
       items={items}

@@ -177,7 +177,7 @@ export function syncBodies(world: World, next: readonly { id: string; radius: nu
   const wanted = new Map(next.map((n) => [n.id, n.radius]))
   const existing = new Map(world.bodies.filter((b) => !b.leaving).map((b) => [b.id, b]))
   const c = centreOf(world.bounds)
-  const fresh = next.filter((n) => !existing.has(n.id)).sort((a, b) => b.radius - a.radius)
+  const fresh = next.filter((n) => !existing.has(n.id)).toSorted((a, b) => b.radius - a.radius)
   const meanR = next.reduce((s, n) => s + n.radius, 0) / Math.max(1, next.length)
   const golden = Math.PI * (3 - Math.sqrt(5))
 
@@ -229,13 +229,4 @@ export function settle(world: World, maxFrames = 2000): number {
     if (isSettled(world)) break
   }
   return frames
-}
-
-/** The body under a point, preferring the smallest when circles touch. */
-export function hitTest(world: World, x: number, y: number): Body | null {
-  let hit: Body | null = null
-  for (const b of world.bodies) {
-    if (!b.leaving && Math.hypot(x - b.x, y - b.y) <= b.r && (!hit || b.r < hit.r)) hit = b
-  }
-  return hit
 }

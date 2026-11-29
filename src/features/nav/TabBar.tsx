@@ -18,7 +18,7 @@ export function TabBar() {
       aria-label="Principal"
       className="fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[max(16px,env(safe-area-inset-bottom))]"
     >
-      <ul className="glass flex gap-0.5 rounded-pill p-1">
+      <ul className="flex gap-0.5 rounded-pill p-1 glass">
         {TABS.map(({ to, label, icon: Icon }) => {
           const on = path === to
           return (

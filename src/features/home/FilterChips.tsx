@@ -13,7 +13,8 @@ type Props = {
 export function FilterChips({ chips, active, onToggle }: Props) {
   if (chips.length === 0) return <div className="h-[52px]" aria-hidden="true" />
   return (
-    <div role="group" aria-label="Filtros" className="flex flex-wrap justify-center gap-2">
+    <fieldset className="flex flex-wrap justify-center gap-2">
+      <legend className="sr-only">Filtros</legend>
       {chips.map((c) => {
         const on = c.id === active
         return (
@@ -26,16 +27,22 @@ export function FilterChips({ chips, active, onToggle }: Props) {
           >
             <span className="flex" aria-hidden="true">
               {c.colors.map((color, i) => (
-                <span key={i} className="-mr-1 size-3.5 rounded-full ring-2 ring-ground" style={{ background: color }} />
+                <span
+                  key={i}
+                  className="-mr-1 size-3.5 rounded-full ring-2 ring-ground"
+                  style={{ background: color }}
+                />
               ))}
-              {c.count > c.colors.length && <span className="ml-2 text-label font-medium leading-3.5 text-muted">+{c.count - c.colors.length}</span>}
+              {c.count > c.colors.length && (
+                <span className="ml-2 text-label leading-3.5 font-medium text-muted">+{c.count - c.colors.length}</span>
+              )}
             </span>
-            <span className="text-label font-medium leading-none text-ink">
+            <span className="text-label leading-none font-medium text-ink">
               {c.label} <span className="text-muted">{c.count}</span>
             </span>
           </button>
         )
       })}
-    </div>
+    </fieldset>
   )
 }
