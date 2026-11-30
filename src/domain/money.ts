@@ -40,7 +40,7 @@ export function parseEuroInput(raw: string): Cents | null {
     // Separators left in the integer part must be thousands grouping: "1.234", never "1,2".
     if (/[.,]/.test(integer) && !/^\d{1,3}([.,]\d{3})+$/.test(integer)) return null
     normalised = integer.replace(/[.,]/g, '') + '.' + s.slice(decimalAt + 1)
-  } else if (lastDot !== -1 && /^\d{1,3}(\.\d{3})+$/.test(s)) {
+  } else if (lastDot !== -1 && /^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) {
     // Dots before groups of three are thousands, as Spanish writes them:
     // "1.500" is 1500 €, "1.234.567" too. "12.50" keeps the dot as decimals.
     normalised = s.replace(/\./g, '')
