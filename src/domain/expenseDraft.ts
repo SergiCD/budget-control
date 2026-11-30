@@ -75,13 +75,13 @@ export function validateExpenseDraft(draft: ExpenseDraft, { today, categories }:
   if (merchant && merchant.length > MERCHANT_MAX) errors.merchant = 'merchant.tooLong'
   if (note && note.length > NOTE_MAX) errors.note = 'note.tooLong'
 
-  if (Object.keys(errors).length > 0) return { ok: false, errors }
+  if (Object.keys(errors).length > 0 || amountCents === null || !draft.categoryId) return { ok: false, errors }
   return {
     ok: true,
     expense: {
-      amountCents: amountCents!,
+      amountCents,
       date: draft.date,
-      categoryId: draft.categoryId!,
+      categoryId: draft.categoryId,
       ...(merchant && { merchant }),
       ...(note && { note }),
     },
