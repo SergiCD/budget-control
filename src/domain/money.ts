@@ -38,7 +38,7 @@ export function parseEuroInput(raw: string): Cents | null {
   if (hasBoth || lastComma !== -1) {
     const integer = s.slice(0, decimalAt)
     // Separators left in the integer part must be thousands grouping: "1.234", never "1,2".
-    if (/[.,]/.test(integer) && !/^\d{1,3}([.,]\d{3})+$/.test(integer)) return null
+    if (/[.,]/.test(integer) && !/^[1-9]\d{0,2}([.,]\d{3})+$/.test(integer)) return null
     normalised = integer.replace(/[.,]/g, '') + '.' + s.slice(decimalAt + 1)
   } else if (lastDot !== -1 && /^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) {
     // Dots before groups of three are thousands, as Spanish writes them:
