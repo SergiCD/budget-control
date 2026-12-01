@@ -6,8 +6,9 @@ folder (`npm test`).
 ## Conventions
 
 - **Money** is integer cents (`Cents`). `parseEuroInput` turns what a person
-  types — "12", "12,5", "1.234,56" — into cents, or `null` if it is not a
-  positive amount. `formatEUR` formats for display.
+  types — "12", "12,5", "1.500", "1.234,56" — into cents, or `null` if it is
+  not a positive amount. A dot before groups of three digits is a thousands
+  separator, as in Spanish; "12.50" still reads as decimals. `formatEUR` formats for display.
 - **Dates** are `YYYY-MM-DD` strings in the local calendar (`ISODate`). An
   expense happens on a day, not at an instant, so there are no time zones in
   the data. Fixed-width strings also compare and sort correctly as text.
@@ -40,12 +41,13 @@ passed; cancelled subscriptions never charge.
 
 ## Rules the screens rely on
 
-| Module         | What it decides                                                                                                                  |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `spending.ts`  | Spend per category and month, budget progress, the month-end projection (shown only after day 7, when the pace means something). |
-| `flags.ts`     | Filter flags: over budget, near the limit (≥ 85 %), renewing within 7 days, unused for 60 days.                                  |
-| `headline.ts`  | The single sentence under the home total, by urgency: ending trial, blown budget, renewal in 3 days, then what is left.          |
-| `lifecycle.ts` | Cancelling and restoring. A paid plan keeps working until the day before its next charge; a trial ends today.                    |
+| Module            | What it decides                                                                                                                                                                                                            |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `spending.ts`     | Spend per category and month, budget progress, the month-end projection (shown only after day 7, when the pace means something).                                                                                           |
+| `flags.ts`        | Filter flags: over budget, near the limit (≥ 85 %), renewing within 7 days, unused for 60 days.                                                                                                                            |
+| `headline.ts`     | The single sentence under the home total, by urgency: ending trial, blown budget, renewal in 3 days, then what is left.                                                                                                    |
+| `expenseDraft.ts` | Whether a typed expense can be saved: amount up to 100.000 €, a real date no later than today, a category that exists, merchant ≤ 60 and note ≤ 200 characters. Returns error codes per field; screens supply the wording. |
+| `lifecycle.ts`    | Cancelling and restoring. A paid plan keeps working until the day before its next charge; a trial ends today.                                                                                                              |
 
 ## Coming next
 

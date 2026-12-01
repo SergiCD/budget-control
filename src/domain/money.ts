@@ -22,7 +22,7 @@ export function formatEUR(cents: Cents, { whole = false } = {}): string {
 
 /**
  * Parses what a person types into an amount field. Accepts "12", "12,5",
- * "12.50" and "1.234,56". Returns null for anything that is not a positive
+ * "12.50", "1.500" (thousands) and "1.234,56". Returns null for anything that is not a positive
  * amount with at most two decimals.
  */
 export function parseEuroInput(raw: string): Cents | null {
@@ -38,10 +38,12 @@ export function parseEuroInput(raw: string): Cents | null {
   if (hasBoth || lastComma !== -1) {
     const integer = s.slice(0, decimalAt)
     // Separators left in the integer part must be thousands grouping: "1.234", never "1,2".
-    if (/[.,]/.test(integer) && !/^\d{1,3}([.,]\d{3})+$/.test(integer)) return null
+    if (/[.,]/.test(integer) && !/^[1-9]\d{0,2}([.,]\d{3})+$/.test(integer)) return null
     normalised = integer.replace(/[.,]/g, '') + '.' + s.slice(decimalAt + 1)
-  } else if (lastDot !== -1 && s.length - lastDot - 1 === 3 && s.indexOf('.') !== lastDot) {
-    normalised = s.replace(/\./g, '') // "1.234.567" is grouping, not decimals
+  } else if (lastDot !== -1 && /^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) {
+    // Dots before groups of three are thousands, as Spanish writes them:
+    // "1.500" is 1500 €, "1.234.567" too. "12.50" keeps the dot as decimals.
+    normalised = s.replace(/\./g, '')
   } else {
     normalised = s
   }

@@ -18,6 +18,13 @@ export function todayISO(): ISODate {
   return toISODate(new Date())
 }
 
+/** True for a real calendar day in YYYY-MM-DD form: "2028-02-29" yes, "2026-02-30" no. */
+export function isValidISODate(value: string): value is ISODate {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const [y, m, d] = value.split('-').map(Number) as [number, number, number]
+  return m >= 1 && m <= 12 && d >= 1 && d <= daysInMonth(y, m)
+}
+
 export function parseISODate(date: ISODate): { y: number; m: number; d: number } {
   const [y, m, d] = date.split('-').map(Number) as [number, number, number]
   return { y, m, d }

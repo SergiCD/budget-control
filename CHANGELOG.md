@@ -7,6 +7,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Rules for a new expense (`validateExpenseDraft`): amount, date, category,
+  merchant and note checked together, with one error code per field.
+- `isValidISODate` rejects impossible days such as 30 February.
 - Team workflow: `CONTRIBUTING.md`, a pull request template, `CODEOWNERS` and a
   CI workflow that runs types, lint, formatting, tests and the build on every PR.
   `main` requires a pull request, green CI and resolved review conversations;
@@ -21,6 +24,11 @@ All notable changes to this project are documented here. The format follows
   live.
 - Pull requests are kept small: one feature or fix, about 400 changed lines at
   most, with features split into slices (see `CONTRIBUTING.md`).
+
+### Fixed
+
+- Typing "1.500" as an amount was rejected; a dot before groups of three
+  digits now reads as a thousands separator.
 
 ### Removed
 

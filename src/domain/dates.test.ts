@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, daysBetween, monthName, monthOf } from './dates'
+import { addMonths, daysBetween, isValidISODate, monthName, monthOf } from './dates'
 
 describe('addMonths', () => {
   it('clamps to the end of shorter months and recovers the anchor day', () => {
@@ -27,4 +27,17 @@ it('monthOf keeps year and month', () => {
 it('monthName speaks Spanish', () => {
   expect(monthName('2026-11')).toBe('noviembre')
   expect(monthName('2027-01')).toBe('enero')
+})
+
+describe('isValidISODate', () => {
+  it('accepts real days, leap days included', () => {
+    expect(isValidISODate('2026-11-29')).toBe(true)
+    expect(isValidISODate('2028-02-29')).toBe(true)
+  })
+  it.each(['2026-02-30', '2027-02-29', '2026-13-01', '2026-00-10', '2026-11-1', '29/11/2026', ''])(
+    'rejects %j',
+    (v) => {
+      expect(isValidISODate(v)).toBe(false)
+    },
+  )
 })
