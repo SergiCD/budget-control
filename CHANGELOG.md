@@ -27,6 +27,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The demo opened empty at the start of a month and stayed on the month it was
+  first created. Its expenses now fill the days that have passed, and an
+  untouched demo is refreshed when the month changes; data you have changed is
+  never replaced.
 - Typing "1.500" as an amount was rejected; a dot before groups of three
   digits now reads as a thousands separator.
 
