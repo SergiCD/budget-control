@@ -33,7 +33,12 @@ record.
 ## Data flow
 
 1. On first load `main.tsx` calls `seedIfEmpty`, so a new visitor sees a full
-   demo month instead of an empty screen.
+   demo month instead of an empty screen. Early in a month the demo's month of
+   expenses is squeezed into the days that have passed, so it is never empty.
+   `refreshStaleDemo` swaps an untouched demo from an earlier month for the
+   current one; the first real change (any write in `db/actions.ts`) marks the
+   data as the person's own and it is never replaced again. The "untouched
+   demo" marker lives in `localStorage`, so it needs no schema change.
 2. Screens read with `useLiveQuery`. Dexie re-runs the query whenever a table
    it touched changes, so a write anywhere updates every screen that shows it —
    there is no separate client cache to keep in sync.
