@@ -2,6 +2,9 @@ import { addDays, addMonths, monthOf, parseISODate, shiftCharge, todayISO, type 
 import type { Category, Expense, Subscription } from '@/domain'
 import type { BudgetDB } from './database'
 
+/** The demo month template spans days 1 to 27; this is the month length it assumes. */
+const TEMPLATE_DAYS = 28
+
 /** A demo subscription: most are active and filed under Suscripciones. */
 const sub = (s: Omit<Subscription, 'categoryId' | 'status'> & Partial<Subscription>): Subscription => ({
   categoryId: 'subs',
@@ -11,7 +14,7 @@ const sub = (s: Omit<Subscription, 'categoryId' | 'status'> & Partial<Subscripti
 
 /**
  * Demo data for the portfolio build: a believable month for one person in
- * Spain, generated relative to today so it never looks stale.
+ * Spain, generated relative to today so it never looks stale or empty.
  */
 export function buildSeed(today: ISODate = todayISO()) {
   const categories: Category[] = [
@@ -26,7 +29,11 @@ export function buildSeed(today: ISODate = todayISO()) {
 
   const month = monthOf(today)
   const day = (d: number): ISODate => `${month}-${String(d).padStart(2, '0')}`
-  const upTo = Number(today.slice(8, 10))
+  const upTo = parseISODate(today).d
+  // The template below is a whole month. Early in a month it is squeezed into
+  // the days that have passed, so the demo never opens empty: on the 1st every
+  // expense lands on the 1st, by the 28th each keeps its own day.
+  const onDay = (d: number) => (upTo >= TEMPLATE_DAYS ? d : Math.max(1, Math.ceil((d * upTo) / TEMPLATE_DAYS)))
 
   // [day of month, category, cents, merchant]
   const rows: [number, string, number, string][] = [
@@ -52,15 +59,13 @@ export function buildSeed(today: ISODate = todayISO()) {
     [26, 'food', 3960, 'Mercadona'],
     [27, 'fun', 1800, 'Libros'],
   ]
-  const expenses: Expense[] = rows
-    .filter(([d]) => d <= upTo)
-    .map(([d, categoryId, amountCents, merchant], i) => ({
-      id: `e${i}`,
-      date: day(d),
-      categoryId,
-      amountCents,
-      merchant,
-    }))
+  const expenses: Expense[] = rows.map(([d, categoryId, amountCents, merchant], i) => ({
+    id: `e${i}`,
+    date: day(onDay(d)),
+    categoryId,
+    amountCents,
+    merchant,
+  }))
 
   const subscriptions: Subscription[] = [
     sub({
@@ -150,8 +155,23 @@ export function buildSeed(today: ISODate = todayISO()) {
   return { categories, expenses, subscriptions }
 }
 
+/**
+ * Remembers which month the stored data is an untouched demo of. Local storage
+ * rather than IndexedDB so it needs no schema change; injectable for tests.
+ * The marker is cleared by the first real change (see markDataAsOwn), after
+ * which the data is the person's and is never replaced.
+ */
+export type DemoMarker = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+
+const DEMO_KEY = 'budget-control:demo-month'
+const browserStorage = (): DemoMarker | undefined => (typeof localStorage === 'undefined' ? undefined : localStorage)
+
 /** Fills an empty database with the demo month. Does nothing if data already exists. */
-export async function seedIfEmpty(database: BudgetDB, today?: ISODate): Promise<boolean> {
+export async function seedIfEmpty(
+  database: BudgetDB,
+  today: ISODate = todayISO(),
+  marker: DemoMarker | undefined = browserStorage(),
+): Promise<boolean> {
   if ((await database.categories.count()) > 0) return false
   const { categories, expenses, subscriptions } = buildSeed(today)
   await database.transaction('rw', database.categories, database.expenses, database.subscriptions, async () => {
@@ -159,13 +179,39 @@ export async function seedIfEmpty(database: BudgetDB, today?: ISODate): Promise<
     await database.expenses.bulkAdd(expenses)
     await database.subscriptions.bulkAdd(subscriptions)
   })
+  marker?.setItem(DEMO_KEY, monthOf(today))
   return true
 }
 
 /** Wipes everything and loads the demo month again. Used by "Reset demo" in settings. */
-export async function resetToDemo(database: BudgetDB, today?: ISODate): Promise<void> {
+export async function resetToDemo(
+  database: BudgetDB,
+  today: ISODate = todayISO(),
+  marker: DemoMarker | undefined = browserStorage(),
+): Promise<void> {
   await database.transaction('rw', database.categories, database.expenses, database.subscriptions, async () => {
     await Promise.all([database.categories.clear(), database.expenses.clear(), database.subscriptions.clear()])
   })
-  await seedIfEmpty(database, today)
+  await seedIfEmpty(database, today, marker)
+}
+
+/**
+ * Replaces an untouched demo generated in an earlier month with this month's,
+ * so a returning visitor never finds last month's numbers. Returns whether it
+ * did. Data someone has changed is never touched.
+ */
+export async function refreshStaleDemo(
+  database: BudgetDB,
+  today: ISODate = todayISO(),
+  marker: DemoMarker | undefined = browserStorage(),
+): Promise<boolean> {
+  const demoMonth = marker?.getItem(DEMO_KEY)
+  if (!demoMonth || demoMonth === monthOf(today)) return false
+  await resetToDemo(database, today, marker)
+  return true
+}
+
+/** Called on every write a person makes: from now on the data is theirs, not the demo. */
+export function markDataAsOwn(marker: DemoMarker | undefined = browserStorage()): void {
+  marker?.removeItem(DEMO_KEY)
 }
