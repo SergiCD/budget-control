@@ -29,7 +29,10 @@ describe('parseEuroInput', () => {
     expect(parseEuroInput(raw)).toBe(cents)
   })
 
-  it.each(['', '0', '-5', 'abc', '12,345', '1,2,3', '12.345.6', '1234.567', '0.500', '000.500', '0.500,00'])('rejects %j', (raw) => {
-    expect(parseEuroInput(raw)).toBeNull()
-  })
+  it.each(['', '0', '-5', 'abc', '12,345', '1,2,3', '12.345.6', '1234.567', '0.500', '000.500', '0.500,00'])(
+    'rejects %j',
+    (raw) => {
+      expect(parseEuroInput(raw)).toBeNull()
+    },
+  )
 })
