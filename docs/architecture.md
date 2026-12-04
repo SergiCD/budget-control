@@ -27,8 +27,16 @@ carry each one across instead of replacing it.
 
 `ui/` sits beside this stack rather than in it: generic components with no
 knowledge of expenses or categories. Writes go through `db/actions.ts`, small
-transactions that apply a domain function (`cancelSubscription`, …) to one
-record.
+transactions that apply a domain function (`cancelSubscription`,
+`validateExpenseDraft`, …) to one record.
+
+How a write reports a problem depends on who could have caused it. Something a
+person can do — mistype an amount, edit an expense another tab has deleted —
+comes back as a result with per-field error codes for the screen to show
+(`addExpense`, `updateExpense`). Something only a bug in our own code could
+cause throws (`setCategoryBudget` given a fractional budget). Deleting an
+expense that is already gone is neither: the person's goal holds, so
+`deleteExpense` simply answers `false`.
 
 ## Data flow
 
