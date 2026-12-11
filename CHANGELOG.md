@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- On screens 1200 px and wider, the empty sides explain the app: what it is,
+  with links to the code and the portfolio, and how it is built.
 - Rules for a new expense (`validateExpenseDraft`): amount, date, category,
   merchant and note checked together, with one error code per field.
 - `isValidISODate` rejects impossible days such as 30 February.
