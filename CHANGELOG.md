@@ -7,6 +7,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Ready to publish on Vercel: every route falls back to the app, so reloading
+  `/calendario` works; a share image and Open Graph tags; `/lab` only exists
+  in development.
 - Rules for a new expense (`validateExpenseDraft`): amount, date, category,
   merchant and note checked together, with one error code per field.
 - `isValidISODate` rejects impossible days such as 30 February.

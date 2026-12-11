@@ -1,5 +1,9 @@
 # Budget Control
 
+**Live:** [budget-control-cheli.vercel.app](https://budget-control-cheli.vercel.app)
+
+![The home screen: this month's spend and a cluster of glass bubbles, one per category](design/thumbnail.png)
+
 A mobile-first expense and subscription tracker where every category is a
 liquid-glass bubble: the more you spend on something, the bigger and heavier
 its bubble, and the whole cluster settles under real 2D physics.
@@ -7,9 +11,10 @@ its bubble, and the whole cluster settles under real 2D physics.
 It is a portfolio piece first, but it is built to be used day to day: data
 lives on your device, nothing needs an account, and it will install as a PWA.
 
-> **Status:** phase 4 of 8 — tap a bubble and it glides into a detail screen
-> with its budget ring; budgets can be adjusted and subscriptions cancelled.
-> Adding expenses is next.
+> **Status:** phase 5 of 8, in progress. You can browse the month by category
+> or subscription, open any bubble's detail, adjust budgets, cancel
+> subscriptions and add expenses. Insights, the month calendar, settings and
+> installing it as an app come next.
 > See [CHANGELOG.md](CHANGELOG.md).
 
 ## Stack
@@ -33,7 +38,7 @@ npm run dev
 ```
 
 Open <http://localhost:5173>. The first visit seeds a demo month so the app
-never starts empty; `/lab` shows the UI blocks on their own.
+never starts empty; `/lab` shows the UI blocks on their own (development only).
 
 | Script              | What it does                                   |
 | ------------------- | ---------------------------------------------- |

@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute, redirect } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { Counter } from '@/ui/bencho/rolling-counter/Counter'
 import { Toggle } from '@/ui/bencho/liq-toggle/Toggle'
@@ -18,6 +18,10 @@ import '@/ui/bencho/toast-stack/ToastStack.css'
 import '@/ui/bencho/glass-bubble/LiquidGlass.css'
 
 export const Route = createFileRoute('/lab')({
+  // A workbench for the vendored blocks, not part of the app: only in development.
+  beforeLoad: () => {
+    if (import.meta.env.PROD) throw redirect({ to: '/' })
+  },
   component: Lab,
 })
 
