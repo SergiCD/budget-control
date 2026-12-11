@@ -11,6 +11,8 @@ All notable changes to this project are documented here. The format follows
   large keypad (or the keyboard), a row of small category bubbles, today,
   yesterday or another day, and where, optionally. Mistakes are shown in
   place; once saved, the sheet slides away and the category's bubble grows.
+- On screens 1200 px and wider, the empty sides explain the app: what it is,
+  with links to the code and the portfolio, and how it is built.
 - Rules for a new expense (`validateExpenseDraft`): amount, date, category,
   merchant and note checked together, with one error code per field.
 - `isValidISODate` rejects impossible days such as 30 February.
