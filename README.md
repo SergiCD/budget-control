@@ -2,7 +2,7 @@
 
 **Live:** [budget-control-cheli.vercel.app](https://budget-control-cheli.vercel.app)
 
-![The home screen: this month's spend and a cluster of glass bubbles, one per category](design/thumbnail.png)
+![The home screen: this month's spend and a cluster of glass bubbles, one per category](design/screenshot.jpg)
 
 A mobile-first expense and subscription tracker where every category is a
 liquid-glass bubble: the more you spend on something, the bigger and heavier
