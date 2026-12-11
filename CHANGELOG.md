@@ -22,6 +22,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The bubble behind the current tab now travels like jelly: it stretches and
+  flattens with its speed, overshoots a little and wobbles back into a circle,
+  and its shine fades while it moves. With reduced motion it simply jumps.
 - Code tidied to the new lint rules: no refs or impure calls during render,
   native radio inputs for the view switch, a fieldset for the filters.
 - `useMonthData` moved to `src/hooks`, where the architecture says data hooks
