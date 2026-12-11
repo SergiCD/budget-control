@@ -10,6 +10,10 @@ All notable changes to this project are documented here. The format follows
 - Rules for a new expense (`validateExpenseDraft`): amount, date, category,
   merchant and note checked together, with one error code per field.
 - `isValidISODate` rejects impossible days such as 30 February.
+- Saving expenses (`addExpense`, `updateExpense`, `deleteExpense`): checked with
+  the same rules as the add sheet, editing replaces the whole expense, and
+  editing one deleted elsewhere reports `expense.notFound` instead of creating
+  it again.
 - Team workflow: `CONTRIBUTING.md`, a pull request template, `CODEOWNERS` and a
   CI workflow that runs types, lint, formatting, tests and the build on every PR.
   `main` requires a pull request, green CI and resolved review conversations;
