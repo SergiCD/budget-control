@@ -1,7 +1,10 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useCallback, useMemo } from 'react'
+import { AnimatePresence } from 'framer-motion'
+import { Plus } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
 import { z } from 'zod'
 import { formatEUR, headline, monthName } from '@/domain'
+import { AddSheet } from '@/features/add/AddSheet'
 import { BubbleArea } from '@/features/bubbles'
 import { FilterChips } from '@/features/home/FilterChips'
 import { useMonthData } from '@/hooks/useMonthData'
@@ -25,6 +28,8 @@ function Home() {
   const { vista = 'categorias', filtro } = Route.useSearch()
   const navigate = useNavigate({ from: '/' })
   const data = useMonthData()
+  const [adding, setAdding] = useState(false)
+  const closeSheet = useCallback(() => setAdding(false), [])
 
   const view = useMemo(
     () =>
@@ -56,6 +61,15 @@ function Home() {
   return (
     <main className="mx-auto flex h-dvh max-w-[480px] flex-col px-[22px] pt-[max(24px,env(safe-area-inset-top))] pb-[calc(84px+max(16px,env(safe-area-inset-bottom)))]">
       <header className="relative z-10">
+        <button
+          type="button"
+          onClick={() => setAdding(true)}
+          disabled={!data.ready}
+          className="absolute top-0 right-0 flex h-9 items-center gap-1.5 rounded-pill pr-4 pl-3 text-[14px] font-medium text-ink glass transition-transform duration-200 ease-spring hover:-translate-y-px active:scale-95 disabled:opacity-50"
+        >
+          <Plus aria-hidden="true" className="size-4" strokeWidth={2.4} />
+          Añadir
+        </button>
         <h1 className="text-label font-medium text-muted">{view.label}</h1>
         <p className="mt-1 text-total leading-tight font-medium">
           {data.ready ? <RollingNumber value={view.total} format={(v) => formatEUR(v)} className="tabular" /> : '—'}
@@ -74,6 +88,10 @@ function Home() {
       />
 
       <FilterChips chips={view.chips} active={filtro} onToggle={toggleFilter} />
+
+      <AnimatePresence>
+        {adding && <AddSheet categories={data.categories} today={data.today} onClose={closeSheet} />}
+      </AnimatePresence>
     </main>
   )
 }

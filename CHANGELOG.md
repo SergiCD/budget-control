@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Añadir** on home opens a sheet for a new expense: the amount typed on a
+  large keypad (or the keyboard), a row of small category bubbles, today,
+  yesterday or another day, and where, optionally. Mistakes are shown in
+  place; once saved, the sheet slides away and the category's bubble grows.
 - On screens 1200 px and wider, the empty sides explain the app: what it is,
   with links to the code and the portfolio, and how it is built.
 - Rules for a new expense (`validateExpenseDraft`): amount, date, category,
@@ -24,6 +28,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The bubble behind the current tab now travels like jelly: it stretches and
+  flattens with its speed, overshoots a little and wobbles back into a circle,
+  and its shine fades while it moves. With reduced motion it simply jumps.
 - Code tidied to the new lint rules: no refs or impure calls during render,
   native radio inputs for the view switch, a fieldset for the filters.
 - `useMonthData` moved to `src/hooks`, where the architecture says data hooks
