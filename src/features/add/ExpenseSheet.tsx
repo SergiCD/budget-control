@@ -13,11 +13,11 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { addExpense, type SaveErrors } from '@/db/actions'
-import { addDays, MERCHANT_MAX, type Category, type ISODate } from '@/domain'
+import { addExpense, deleteExpense, updateExpense, type SaveErrors } from '@/db/actions'
+import { addDays, MERCHANT_MAX, type Category, type Expense, type ISODate } from '@/domain'
 import { CATEGORY_COLORS } from '@/ui/categories'
 import { StatefulButton } from '@/ui/StatefulButton'
-import { displayAmount, keyFromKeyboard, press, toDraftAmount, type Key } from './keypad'
+import { displayAmount, keyFromKeyboard, press, toDraftAmount, typedAmount, type Key } from './keypad'
 
 const GLYPHS: Record<string, LucideIcon> = {
   house: House,
@@ -38,6 +38,7 @@ const MESSAGES: Record<string, string> = {
   'date.future': 'Elige hoy o un día anterior.',
   'category.missing': 'Elige una categoría.',
   'category.unknown': 'Esa categoría ya no existe.',
+  'expense.notFound': 'Este gasto ya no existe.',
   'merchant.tooLong': `Como máximo, ${MERCHANT_MAX} caracteres.`,
 }
 
@@ -46,30 +47,38 @@ const KEYS: Key[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'bac
 type Props = {
   categories: Category[]
   today: ISODate
+  /** The expense to edit. Without it, the sheet adds a new one. */
+  expense?: Expense
   onClose: () => void
 }
 
 /**
- * The sheet for a new expense: a big amount typed on its own keypad, a row of
- * small category bubbles, the day and, optionally, where. Saving goes through
- * the same rules as storage; when it lands, the home bubble grows behind it.
+ * The sheet to add an expense, or to edit or delete a saved one: a big amount
+ * typed on its own keypad, a row of small category bubbles, the day and,
+ * optionally, where. Saving goes through the same rules as storage.
  * Mount it inside AnimatePresence so it can slide away.
  */
-export function AddSheet({ categories, today, onClose }: Props) {
+export function ExpenseSheet({ categories, today, expense, onClose }: Props) {
   const reduce = useReducedMotion()
   const titleId = useId()
   const sheet = useRef<HTMLDialogElement>(null)
   const drag = useDragControls()
-  const [amount, setAmount] = useState('')
-  const [categoryId, setCategoryId] = useState<string | null>(null)
-  const [date, setDate] = useState(today)
-  const [merchant, setMerchant] = useState('')
+  const [amount, setAmount] = useState(expense ? typedAmount(expense.amountCents) : '')
+  // A saved amount is replaced by the first digit typed; Backspace corrects it instead.
+  const [untouched, setUntouched] = useState(expense !== undefined)
+  const [categoryId, setCategoryId] = useState<string | null>(expense?.categoryId ?? null)
+  const [date, setDate] = useState(expense?.date ?? today)
+  const [merchant, setMerchant] = useState(expense?.merchant ?? '')
   const [errors, setErrors] = useState<SaveErrors>({})
 
-  const type = useCallback((key: Key) => {
-    setAmount((a) => press(a, key))
-    setErrors(({ amount: _, ...rest }) => rest)
-  }, [])
+  const type = useCallback(
+    (key: Key) => {
+      setAmount((a) => press(untouched && key !== 'back' ? '' : a, key))
+      setUntouched(false)
+      setErrors(({ amount: _, ...rest }) => rest)
+    },
+    [untouched],
+  )
 
   // Focus the sheet on open and give focus back to whatever opened it.
   useEffect(() => {
@@ -94,7 +103,9 @@ export function AddSheet({ categories, today, onClose }: Props) {
   }, [onClose, type])
 
   const save = async () => {
-    const result = await addExpense({ amount: toDraftAmount(amount), date, categoryId, merchant }, today)
+    // Editing replaces the whole expense, so the note, which has no field here, goes along.
+    const draft = { amount: toDraftAmount(amount), date, categoryId, merchant, note: expense?.note }
+    const result = await (expense ? updateExpense(expense.id, draft, today) : addExpense(draft, today))
     if (!result.ok) {
       setErrors(result.errors)
       throw new Error('invalid')
@@ -107,7 +118,7 @@ export function AddSheet({ categories, today, onClose }: Props) {
   }
 
   const yesterday = addDays(today, -1)
-  const fieldError = errors.amount ?? errors.category ?? errors.date ?? errors.merchant
+  const fieldError = errors.expense ?? errors.amount ?? errors.category ?? errors.date ?? errors.merchant
 
   return (
     <>
@@ -142,7 +153,7 @@ export function AddSheet({ categories, today, onClose }: Props) {
           <div aria-hidden="true" className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink/15" />
           <div className="flex items-center justify-between">
             <h2 id={titleId} className="text-label font-medium text-muted">
-              Nuevo gasto
+              {expense ? 'Editar gasto' : 'Nuevo gasto'}
             </h2>
             <button
               type="button"
@@ -231,10 +242,67 @@ export function AddSheet({ categories, today, onClose }: Props) {
         </div>
 
         <div className="mt-3">
-          <StatefulButton labels={{ idle: 'Añadir gasto', busy: 'Guardando…', done: 'Añadido' }} onRun={save} />
+          <StatefulButton
+            labels={
+              expense
+                ? { idle: 'Guardar cambios', busy: 'Guardando…', done: 'Guardado' }
+                : { idle: 'Añadir gasto', busy: 'Guardando…', done: 'Añadido' }
+            }
+            onRun={save}
+          />
+          {expense && <DeleteExpense id={expense.id} onDeleted={onClose} />}
         </div>
       </motion.dialog>
     </>
+  )
+}
+
+/**
+ * Deleting cannot be undone, so it takes two taps: the first asks, the second
+ * deletes. The question replaces the button in place and focus lands on the
+ * safe answer.
+ */
+function DeleteExpense({ id, onDeleted }: { id: string; onDeleted: () => void }) {
+  const [asking, setAsking] = useState(false)
+  // Already deleted in another tab is fine too: it is gone, which is what was asked.
+  const remove = async () => {
+    await deleteExpense(id)
+    onDeleted()
+  }
+
+  if (!asking)
+    return (
+      <button
+        type="button"
+        onClick={() => setAsking(true)}
+        className="mt-1 h-11 w-full rounded-pill text-body font-medium text-accent"
+      >
+        Borrar gasto
+      </button>
+    )
+  return (
+    <fieldset className="mt-1 flex h-11 items-center gap-2">
+      <legend className="sr-only">¿Borrar este gasto?</legend>
+      <span aria-hidden="true" className="flex-1 pl-2 text-body font-medium">
+        ¿Borrar este gasto?
+      </span>
+      <button
+        type="button"
+        // oxlint-disable-next-line jsx-a11y/no-autofocus -- it replaces the button that had focus
+        autoFocus
+        onClick={() => setAsking(false)}
+        className="h-9 rounded-pill px-3.5 text-[14px] font-medium glass"
+      >
+        No
+      </button>
+      <button
+        type="button"
+        onClick={remove}
+        className="h-9 rounded-pill bg-accent px-3.5 text-[14px] font-medium text-white"
+      >
+        Sí, borrar
+      </button>
+    </fieldset>
   )
 }
 

@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { z } from 'zod'
 import { formatEUR, headline, monthName } from '@/domain'
-import { AddSheet } from '@/features/add/AddSheet'
+import { ExpenseSheet } from '@/features/add/ExpenseSheet'
 import { BubbleArea } from '@/features/bubbles'
 import { FilterChips } from '@/features/home/FilterChips'
 import { useMonthData } from '@/hooks/useMonthData'
@@ -90,7 +90,7 @@ function Home() {
       <FilterChips chips={view.chips} active={filtro} onToggle={toggleFilter} />
 
       <AnimatePresence>
-        {adding && <AddSheet categories={data.categories} today={data.today} onClose={closeSheet} />}
+        {adding && <ExpenseSheet categories={data.categories} today={data.today} onClose={closeSheet} />}
       </AnimatePresence>
     </main>
   )

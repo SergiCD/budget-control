@@ -1,8 +1,10 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
-import { useMemo } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
-import { formatEUR, monthOf, parseISODate } from '@/domain'
+import { formatEUR, monthOf, parseISODate, type Expense } from '@/domain'
+import { ExpenseSheet } from '@/features/add/ExpenseSheet'
 import { useMonthData } from '@/hooks/useMonthData'
 import { CATEGORY_COLORS } from '@/ui/categories'
 
@@ -15,10 +17,18 @@ export const Route = createFileRoute('/movimientos')({
 
 const dayLabel = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
 
-/** This month's expenses by day. Search, editing and older months arrive in phase 7. */
+/** This month's expenses by day; tapping one opens it to edit or delete. Search and older months arrive in phase 7. */
 function Transactions() {
   const { categoria } = Route.useSearch()
-  const { expenses, categories, month, ready } = useMonthData()
+  const { expenses, categories, today, month, ready } = useMonthData()
+  const [editing, setEditing] = useState<Expense | null>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  // The row that opened the sheet may be gone (deleted, or moved to another day),
+  // so focus goes to the title first; the sheet then returns it to the row if it is still there.
+  const closeSheet = useCallback(() => {
+    heading.current?.focus()
+    setEditing(null)
+  }, [])
   const byId = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories])
   const only = categoria ? byId.get(categoria) : undefined
   const days = useMemo(() => {
@@ -32,7 +42,9 @@ function Transactions() {
 
   return (
     <main className="mx-auto max-w-[480px] px-[22px] pt-[max(24px,env(safe-area-inset-top))] pb-32">
-      <h1 className="text-title font-medium tracking-[-0.03em]">Movimientos</h1>
+      <h1 ref={heading} tabIndex={-1} className="text-title font-medium tracking-[-0.03em] outline-none">
+        Movimientos
+      </h1>
       {only && (
         <Link
           to="/movimientos"
@@ -56,17 +68,23 @@ function Transactions() {
               {list.map((e) => {
                 const c = byId.get(e.categoryId)
                 return (
-                  <li key={e.id} className="flex items-center gap-3 py-3">
-                    <span
-                      className="size-2.5 shrink-0 rounded-full"
-                      style={{ background: c ? CATEGORY_COLORS[c.hue] : undefined }}
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-body">{e.merchant ?? c?.name}</span>
-                      <span className="block text-label text-muted">{c?.name}</span>
-                    </span>
-                    <span className="text-body font-medium tabular">{formatEUR(e.amountCents)}</span>
+                  <li key={e.id}>
+                    <button
+                      type="button"
+                      onClick={() => setEditing(e)}
+                      className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-3 rounded-card px-4 py-3 text-left transition-colors hover:bg-surface active:bg-surface"
+                    >
+                      <span
+                        className="size-2.5 shrink-0 rounded-full"
+                        style={{ background: c ? CATEGORY_COLORS[c.hue] : undefined }}
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-body">{e.merchant ?? c?.name}</span>
+                        <span className="block text-label text-muted">{c?.name}</span>
+                      </span>
+                      <span className="text-body font-medium tabular">{formatEUR(e.amountCents)}</span>
+                    </button>
                   </li>
                 )
               })}
@@ -74,6 +92,10 @@ function Transactions() {
           </section>
         )
       })}
+
+      <AnimatePresence>
+        {editing && <ExpenseSheet categories={categories} today={today} expense={editing} onClose={closeSheet} />}
+      </AnimatePresence>
     </main>
   )
 }

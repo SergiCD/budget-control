@@ -7,6 +7,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Expenses can be edited and deleted from **Movimientos**: tapping one opens
+  the same sheet with its data. Typing starts a new amount, Backspace corrects
+  the saved one, and deleting asks first.
 - **Añadir** on home opens a sheet for a new expense: the amount typed on a
   large keypad (or the keyboard), a row of small category bubbles, today,
   yesterday or another day, and where, optionally. Mistakes are shown in
