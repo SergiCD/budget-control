@@ -4,6 +4,8 @@
  * parseEuroInput reads, so the rules stay the single judge of what is valid.
  */
 
+import type { Cents } from '@/domain'
+
 export type Key = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | ',' | 'back'
 
 /** Six digits before the comma is 999.999 €, already above the 100.000 € limit. */
@@ -34,6 +36,19 @@ export function press(amount: string, key: Key): string {
 /** The amount as it is saved: a trailing comma means nothing, so it is dropped. */
 export function toDraftAmount(amount: string): string {
   return amount.endsWith(',') ? amount.slice(0, -1) : amount
+}
+
+/**
+ * A saved amount as the keypad would have typed it, to open it for editing.
+ * Zero decimals are dropped, so backspacing starts at the euros.
+ *
+ * @example typedAmount(1250) // "12,50"
+ * @example typedAmount(1200) // "12"
+ */
+export function typedAmount(cents: Cents): string {
+  const whole = String(Math.floor(cents / 100))
+  const decimals = cents % 100
+  return decimals === 0 ? whole : `${whole},${String(decimals).padStart(2, '0')}`
 }
 
 /**

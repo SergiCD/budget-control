@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseEuroInput } from '@/domain'
-import { displayAmount, keyFromKeyboard, press, toDraftAmount, type Key } from './keypad'
+import { displayAmount, keyFromKeyboard, press, toDraftAmount, typedAmount, type Key } from './keypad'
 
 const type = (keys: Key[]) => keys.reduce(press, '')
 
@@ -35,6 +35,19 @@ describe('toDraftAmount', () => {
   it('drops a trailing comma so the rules can read it', () => {
     expect(toDraftAmount('12,')).toBe('12')
     expect(parseEuroInput(toDraftAmount('12,'))).toBe(1200)
+  })
+})
+
+describe('typedAmount', () => {
+  it('writes cents the way the keypad types them', () => {
+    expect(typedAmount(1250)).toBe('12,50')
+    expect(typedAmount(1205)).toBe('12,05')
+    expect(typedAmount(1200)).toBe('12')
+    expect(typedAmount(99)).toBe('0,99')
+  })
+
+  it.each([1, 99, 1200, 1250, 150000, 10_000_000])('survives a round trip through the rules: %i cents', (cents) => {
+    expect(parseEuroInput(typedAmount(cents))).toBe(cents)
   })
 })
 

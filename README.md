@@ -13,8 +13,8 @@ lives on your device, nothing needs an account, and it will install as a PWA.
 
 > **Status:** phase 5 of 8, in progress. You can browse the month by category
 > or subscription, open any bubble's detail, adjust budgets, cancel
-> subscriptions and add expenses. Insights, the month calendar, settings and
-> installing it as an app come next.
+> subscriptions, and add, edit and delete expenses. Insights, the month
+> calendar, settings and installing it as an app come next.
 > See [CHANGELOG.md](CHANGELOG.md).
 
 ## Stack
